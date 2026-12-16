@@ -28,6 +28,6 @@ export const currentUser = (req) => {
   return s ?? null;
 };
 
-// One-time setup link: `npm run admin:link` prints it on the server. It works once, for one hour.
-export const makeSetup = () => { const code = randomBytes(24).toString('base64url'); meta.set('setup', { hash: sha(code), until: Date.now() + 36e5 }); return code; };
+// One-time setup link: `npm run admin:link` prints it on the server. It works once, for one hour, or for HOURS=1 to 72.
+export const makeSetup = (hours = 1) => { const code = randomBytes(20).toString('hex'); meta.set('setup', { hash: sha(code), until: Date.now() + Math.min(72, Math.max(1, hours || 1)) * 36e5 }); return code; };
 export const setupOk = (code) => { const s = meta.get('setup'); return !!s && s.until > Date.now() && typeof code === 'string' && timingSafeEqual(Buffer.from(sha(code)), Buffer.from(s.hash)); };
