@@ -1,0 +1,32 @@
+import { useRef } from 'react';
+import { motion, useScroll, useSpring, useTransform } from 'motion/react';
+import { Title } from './Title.jsx';
+import { useShop } from '../lib/shop.jsx';
+import { byId, printed, thumb } from '../data/products.js';
+
+const cols = 8;
+const columns = Array.from({ length: cols }, (_, c) => Array.from({ length: 5 }, (_, r) => printed[(c * 5 + r * 3 + c) % printed.length]));
+
+export default function PrintWall() {
+  const { setSheet, goShop } = useShop();
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+  const s = useSpring(scrollYProgress, { stiffness: 100, damping: 26 });
+  const up = useTransform(s, [0, 1], ['4%', '-26%']);
+  const down = useTransform(s, [0, 1], ['-26%', '4%']);
+  return (
+    <section className="wall" ref={ref}>
+      <div className="wall-grid">
+        {columns.map((list, c) => (
+          <motion.div key={c} className="wall-col" style={{ y: c % 2 ? down : up }}>
+            {list.map((p, r) => <button key={`${p.id}${r}`} onClick={() => setSheet(p.id)} tabIndex={-1} aria-hidden="true"><img src={thumb(p.art)} alt="" loading="lazy" width="260" height="543" /></button>)}
+          </motion.div>
+        ))}
+      </div>
+      <div className="wall-copy">
+        <Title>{`${printed.length} prints. Pick a favourite, we dare you.`}</Title>
+        <button className="btn" onClick={() => goShop('All')}>Shop all cases</button>
+      </div>
+    </section>
+  );
+}
