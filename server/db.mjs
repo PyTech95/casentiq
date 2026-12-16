@@ -1,0 +1,70 @@
+// Store database: one SQLite file, no separate database server to look after.
+import { DatabaseSync } from 'node:sqlite';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+export const DATA_DIR = process.env.DATA_DIR || join(process.cwd(), '.data');
+export const UPLOADS = join(DATA_DIR, 'uploads');
+mkdirSync(UPLOADS, { recursive: true });
+
+const db = new DatabaseSync(join(DATA_DIR, 'store.db'));
+db.exec(`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=4000;
+CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, name TEXT NOT NULL, login TEXT NOT NULL UNIQUE COLLATE NOCASE, pass TEXT NOT NULL, role TEXT NOT NULL, created TEXT NOT NULL, last_login TEXT);
+CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, created TEXT NOT NULL, expires INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS collections(id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE, position INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS products(id TEXT PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL, collection TEXT NOT NULL DEFAULT '', description TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'draft',
+  prices TEXT NOT NULL, compare TEXT NOT NULL DEFAULT '{}', sku TEXT NOT NULL DEFAULT '', track INTEGER NOT NULL DEFAULT 0, stock INTEGER NOT NULL DEFAULT 0, bg TEXT NOT NULL DEFAULT '#d3def9', frame TEXT, body TEXT, art TEXT, clear INTEGER NOT NULL DEFAULT 0, builtin INTEGER NOT NULL DEFAULT 0,
+  image_a TEXT, image_b TEXT, position INTEGER NOT NULL DEFAULT 0, created TEXT NOT NULL, updated TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS customers(id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE COLLATE NOCASE, name TEXT NOT NULL, phone TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '', created TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, number TEXT NOT NULL UNIQUE, created TEXT NOT NULL, currency TEXT NOT NULL, subtotal INTEGER NOT NULL, discount INTEGER NOT NULL DEFAULT 0, discount_code TEXT, shipping INTEGER, total INTEGER NOT NULL,
+  customer_id INTEGER REFERENCES customers(id), name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NOT NULL DEFAULT '', address TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', staff_note TEXT NOT NULL DEFAULT '', method TEXT NOT NULL, payment TEXT NOT NULL DEFAULT 'pending', fulfilment TEXT NOT NULL DEFAULT 'unfulfilled', cancelled INTEGER NOT NULL DEFAULT 0, test INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS order_items(id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE, product_id TEXT, name TEXT NOT NULL, variant TEXT NOT NULL DEFAULT '', bg TEXT, price INTEGER NOT NULL, qty INTEGER NOT NULL, custom TEXT);
+CREATE TABLE IF NOT EXISTS shipments(order_id INTEGER PRIMARY KEY REFERENCES orders(id) ON DELETE CASCADE, courier TEXT NOT NULL DEFAULT '', tracking TEXT NOT NULL DEFAULT '', url TEXT NOT NULL DEFAULT '', eta TEXT NOT NULL DEFAULT '', status TEXT NOT NULL, shipped TEXT, delivered TEXT, updated TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE, at TEXT NOT NULL, who TEXT NOT NULL, text TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS inquiries(id INTEGER PRIMARY KEY, created TEXT NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NOT NULL DEFAULT '', topic TEXT NOT NULL DEFAULT '', order_number TEXT NOT NULL DEFAULT '', message TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new', note TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS subscribers(email TEXT PRIMARY KEY COLLATE NOCASE, created TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS discounts(code TEXT PRIMARY KEY COLLATE NOCASE, percent INTEGER NOT NULL, active INTEGER NOT NULL DEFAULT 1, ends TEXT, max_uses INTEGER, uses INTEGER NOT NULL DEFAULT 0, created TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS orders_created ON orders(created); CREATE INDEX IF NOT EXISTS items_order ON order_items(order_id); CREATE INDEX IF NOT EXISTS events_order ON events(order_id);`);
+
+export const now = () => new Date().toISOString();
+const cache = new Map();
+const prep = (sql) => cache.get(sql) ?? (cache.set(sql, db.prepare(sql)), cache.get(sql));
+export const all = (sql, ...a) => prep(sql).all(...a);
+export const get = (sql, ...a) => prep(sql).get(...a);
+export const run = (sql, ...a) => prep(sql).run(...a);
+export const tx = (fn) => {
+  db.exec('BEGIN IMMEDIATE');
+  try { const r = fn(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; }
+};
+
+export const CURRENCIES = ['USD', 'GBP', 'EUR', 'INR'];
+const defaults = {
+  storeName: 'Casentiq', email: '', phone: '', whatsapp: '',
+  checkout: 'test', // 'test' | 'live' | 'off'
+  methods: { cod: true, link: true },
+  shipping: { USD: { rate: null, freeOver: null }, GBP: { rate: null, freeOver: null }, EUR: { rate: null, freeOver: null }, INR: { rate: null, freeOver: null } },
+  customPrice: { USD: 24, GBP: 18.5, EUR: 22, INR: 2249 },
+  lowStock: 5,
+  deliveryText: '', returnsText: '', notice: '',
+};
+export const settings = () => {
+  const s = structuredClone(defaults);
+  for (const { key, value } of all('SELECT key,value FROM settings')) if (key in s) s[key] = JSON.parse(value);
+  return s;
+};
+export const setSetting = (key, value) => run('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', key, JSON.stringify(value));
+export const settingKeys = Object.keys(defaults);
+export const meta = { get: (k) => { const r = get('SELECT value FROM settings WHERE key=?', `_${k}`); return r ? JSON.parse(r.value) : null; }, set: (k, v) => setSetting(`_${k}`, v), del: (k) => run('DELETE FROM settings WHERE key=?', `_${k}`) };
+
+// First start: fill the shop with the 35 launch products
+if (!meta.get('seeded')) {
+  const seed = JSON.parse(readFileSync(new URL('./seed.json', import.meta.url)));
+  tx(() => {
+    seed.collections.forEach((c, i) => run('INSERT OR IGNORE INTO collections(name,position) VALUES(?,?)', c, i));
+    seed.products.forEach((p, i) => run(`INSERT OR IGNORE INTO products(id,name,kind,collection,description,status,prices,sku,bg,frame,body,art,clear,builtin,position,created,updated) VALUES(?,?,?,?,?,'active',?,?,?,?,?,?,?,1,?,?,?)`,
+      p.id, p.name, p.kind, p.set, p.blurb, JSON.stringify(p.prices), `CQ-${p.id.toUpperCase()}`, p.bg, p.frame ?? null, p.body ?? null, p.art ?? null, p.clear ? 1 : 0, i, now(), now()));
+    meta.set('seeded', now());
+  });
+}
+export default db;

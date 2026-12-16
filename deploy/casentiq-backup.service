@@ -1,0 +1,10 @@
+[Unit]
+Description=Casentiq daily database copy
+
+[Service]
+Type=oneshot
+User=casentiq
+WorkingDirectory=/var/www/casentiq
+Environment=DATA_DIR=/var/lib/casentiq
+UMask=0077
+ExecStart=/usr/bin/env node --disable-warning=ExperimentalWarning server/backup.mjs

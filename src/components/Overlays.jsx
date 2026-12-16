@@ -3,8 +3,11 @@ import { AnimatePresence, motion } from 'motion/react';
 import CaseStage from '../three/CaseStage.jsx';
 import { useShop } from '../lib/shop.jsx';
 import { useDialog } from '../lib/hooks.js';
-import { art, byId, products, shot } from '../data/products.js';
+import { art, byId, products, shot, store } from '../data/products.js';
 import { DeviceSelect } from './ShopGrid.jsx';
+import { Price } from './ProductCard.jsx';
+import Checkout from './Checkout.jsx';
+import { Contact, Policy, Track } from './Help.jsx';
 import { Close, Heart, Minus, Plus, Search, Spin } from './Icons.jsx';
 
 const ease = [0.2, 0.8, 0.2, 1];
@@ -16,6 +19,10 @@ export default function Overlays() {
     <>
       <AnimatePresence>{panel === 'bag' && <BagPanel key="bag" />}</AnimatePresence>
       <AnimatePresence>{panel === 'search' && <SearchPanel key="search" />}</AnimatePresence>
+      <AnimatePresence>{panel === 'checkout' && <Checkout key="checkout" />}</AnimatePresence>
+      <AnimatePresence>{panel === 'contact' && <Contact key="contact" />}</AnimatePresence>
+      <AnimatePresence>{panel === 'track' && <Track key="track" />}</AnimatePresence>
+      <AnimatePresence>{(panel === 'delivery' || panel === 'returns') && <Policy key="policy" which={panel} />}</AnimatePresence>
       <AnimatePresence>{sheet && byId[sheet] && <ProductSheet key="sheet" p={byId[sheet]} />}</AnimatePresence>
       <AnimatePresence>{toast && <motion.div key={toast} className="toast" role="status" initial={{ y: 60, opacity: 0, x: '-50%' }} animate={{ y: 0, opacity: 1, x: '-50%' }} exit={{ y: 30, opacity: 0, x: '-50%' }} transition={{ type: 'spring', stiffness: 420, damping: 30 }}>{toast}</motion.div>}</AnimatePresence>
       {flight && <Flight key={flight.n} f={flight} />}
@@ -37,7 +44,7 @@ function Flight({ f }) {
 }
 
 function BagPanel() {
-  const { bag, setQty, subtotal, price, setPanel, say, goShop, count } = useShop();
+  const { bag, setQty, subtotal, price, setPanel, goShop, count } = useShop();
   const close = () => setPanel(null);
   const ref = useDialog(true, close);
   return (
@@ -57,12 +64,12 @@ function BagPanel() {
                     <div><h3>{x.name}</h3><p>{x.note}</p>
                       <div className="qty"><button aria-label={`One less ${x.name}`} onClick={() => setQty(x.key, x.qty - 1)}><Minus size={16} /></button><span>{x.qty}</span><button aria-label={`One more ${x.name}`} onClick={() => setQty(x.key, x.qty + 1)}><Plus size={16} /></button></div>
                     </div>
-                    <span className="price">{price(x.usd)}</span>
+                    <span className="price">{price(x.prices)}</span>
                   </motion.li>
                 ))}
               </AnimatePresence>
             </ul>
-            <footer><div className="total"><span>Subtotal</span><span className="price big">{subtotal}</span></div><button className="btn wide" onClick={() => say('Checkout is switched off in this demo')}>Check out</button></footer>
+            <footer><div className="total"><span>Subtotal</span><span className="price big">{subtotal}</span></div><button className="btn wide" disabled={store.checkout === 'off'} onClick={() => setPanel('checkout')}>{store.checkout === 'off' ? 'Orders are closed right now' : 'Check out'}</button></footer>
           </>
         )}
       </motion.aside>
@@ -87,7 +94,7 @@ function SearchPanel() {
       <motion.div className="search" role="dialog" aria-modal="true" aria-label="Search" tabIndex={-1} ref={ref} initial={{ y: '-100%' }} animate={{ y: 0 }} exit={{ y: '-100%' }} transition={{ duration: 0.42, ease }}>
         <div className="search-bar"><Search /><input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Try daisy, holiday or wallet" aria-label="Search products" /><button className="icon" aria-label="Close search" onClick={close}><Close /></button></div>
         {hits.length ? (
-          <ul className="hits">{hits.slice(0, 12).map((p) => <li key={p.id}><button onClick={() => { close(); setSheet(p.id); }}><span style={{ background: p.bg }}><img src={shot(p.id)} alt="" /></span><strong>{p.name}</strong><span className="price">{price(p.usd)}</span></button></li>)}</ul>
+          <ul className="hits">{hits.slice(0, 12).map((p) => <li key={p.id}><button onClick={() => { close(); setSheet(p.id); }}><span style={{ background: p.bg }}><img src={shot(p.id)} alt="" /></span><strong>{p.name}</strong><span className="price">{price(p.prices)}</span></button></li>)}</ul>
         ) : <p className="nohits">No match for “{q}”. Try a colour, a flower or a season.</p>}
       </motion.div>
     </div>
@@ -95,10 +102,11 @@ function SearchPanel() {
 }
 
 function ProductSheet({ p }) {
-  const { setSheet, add, price, saved, toggleSaved, device } = useShop();
+  const { setSheet, add, saved, toggleSaved, device } = useShop();
   const close = () => setSheet(null);
   const ref = useDialog(true, close);
-  const live = !!p.art;
+  const live = !!p.art && !p.a; // a picture uploaded in the admin panel replaces the 3D view
+  const views = shot(p.id, 'b') !== shot(p.id, 'a') ? ['a', 'b'] : ['a'];
   const [view, setView] = useState(live ? 'live' : 'a');
   const loved = saved.includes(p.id);
   const pair = (x) => x.id === `w-${p.id}` || `w-${x.id}` === p.id;
@@ -113,19 +121,19 @@ function ProductSheet({ p }) {
           {view === 'live' ? <CaseStage key={p.id} look={{ src: art(p.art), frame: p.frame, body: p.body, screen: p.bg }} still={shot(p.id)} options={{ fit: 20.5 }} label={`${p.name} in 3D. Drag to turn it.`} /> : <img className="sheet-img" src={shot(p.id, view)} alt={`${p.name}, ${view === 'a' ? 'front' : 'angled'} view`} />}
           <div className="views" role="group" aria-label="Views">
             {live && <button aria-pressed={view === 'live'} onClick={() => setView('live')}><Spin size={18} />Spin it</button>}
-            {['a', 'b'].map((v) => <button key={v} className="pic" aria-pressed={view === v} aria-label={v === 'a' ? 'Front view' : 'Angled view'} onClick={() => setView(v)}><img src={shot(p.id, v)} alt="" /></button>)}
+            {(live || views.length > 1) && views.map((v) => <button key={v} className="pic" aria-pressed={view === v} aria-label={v === 'a' ? 'Front view' : 'Angled view'} onClick={() => setView(v)}><img src={shot(p.id, v)} alt="" /></button>)}
           </div>
         </motion.div>
         <div className="sheet-info">
           <h2>{p.name}</h2>
-          <p className="price big">{price(p.usd)}</p>
+          <Price p={p} className="big" />
           <p className="lede">{p.blurb}</p>
-          {p.kind === 'wallet' ? <p className="fits">Fits any case with a magnet ring.</p> : <label className="field" htmlFor="sheet-device"><span>Your phone</span><DeviceSelect id="sheet-device" /></label>}
+          {p.kind === 'wallet' ? <p className="fits">Fits any case with a magnet ring.</p> : p.kind === 'other' ? null : <label className="field" htmlFor="sheet-device"><span>Your phone</span><DeviceSelect id="sheet-device" /></label>}
           <div className="row">
-            <button className="btn grow" onClick={() => add({ ...p, image: shot(p.id) })}>Add to bag</button>
+            <button className="btn grow" disabled={p.soldOut} onClick={() => add(p)}>{p.soldOut ? 'Sold out' : 'Add to bag'}</button>
             <button className="icon ring-btn" aria-pressed={loved} aria-label={loved ? 'Remove from saved' : 'Save for later'} onClick={() => toggleSaved(p.id)}><Heart on={loved} /></button>
           </div>
-          <h3>Goes with it</h3>
+          {also.length > 0 && <h3>Goes with it</h3>}
           <div className="also">{also.map((x) => <button key={x.id} onClick={() => setSheet(x.id)} aria-label={x.name} style={{ background: x.bg }}><img src={shot(x.id)} alt="" /></button>)}</div>
         </div>
       </motion.div>

@@ -3,11 +3,15 @@ import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react';
 import { HeroTitle } from './Title.jsx';
 import CaseStage from '../three/CaseStage.jsx';
 import { useShop } from '../lib/shop.jsx';
-import { art, byId, shot, thumb } from '../data/products.js';
+import { art, base, byId, products, shot, thumb } from '../data/products.js';
 import { reduced } from '../lib/hooks.js';
 
-const line = ['strawberry', 'koi', 'daisy', 'pines', 'retro', 'indigo', 'desert'].map((id) => byId[id]);
-const words = ['side', 'look', 'mood', 'season', 'decade', 'story', 'view'];
+const wanted = { strawberry: 'side', koi: 'look', daisy: 'mood', pines: 'season', retro: 'decade', indigo: 'story', desert: 'view' };
+const onSale = Object.keys(wanted).filter((id) => byId[id]);
+// if every one of these has been taken off sale, keep the pictures and leave out the buy button
+const line = (onSale.length ? onSale : Object.keys(wanted)).map((id) => ({ ...base[id], ...byId[id], art: id }));
+const words = line.map((p) => wanted[p.id]);
+const cases = products.filter((p) => p.kind === 'case');
 const look = (p) => ({ src: art(p.art), frame: p.frame, body: p.body, screen: p.bg });
 
 export default function Hero() {
@@ -56,7 +60,7 @@ export default function Hero() {
         <div className="hero-shadow" aria-hidden="true" />
       </motion.div>
       <div className="hero-copy">
-        <p>Original prints on magnetic cases for iPhone, Galaxy and Pixel. From {price(15)}.</p>
+        <p>Original prints on magnetic cases for iPhone, Galaxy and Pixel. {cases.length > 0 && <>From {price(cases.reduce((a, b) => (a.prices.USD <= b.prices.USD ? a : b)).prices)}.</>}</p>
         <div className="row">
           <button className="btn" onClick={() => goShop('All')}>Shop all cases</button>
           <a className="btn ghost" href="#studio">Design your own</a>
@@ -66,10 +70,10 @@ export default function Hero() {
         <div className="hero-now">
           <AnimatePresence mode="wait" initial={false}>
             <motion.button key={p.id} className="hero-name" onClick={() => setSheet(p.id)} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.22 }}>
-              <strong>{p.name}</strong><span className="price">{price(p.usd)}</span>
+              <strong>{p.name}</strong><span className="price">{price(p.prices)}</span>
             </motion.button>
           </AnimatePresence>
-          <button className="btn small" onClick={() => add({ ...p, image: shot(p.id) })}>Add to bag</button>
+          {byId[p.id] && !p.soldOut && <button className="btn small" onClick={() => add(p)}>Add to bag</button>}
         </div>
         <div className="rail" role="group" aria-label="Choose a print">
           {line.map((x, n) => (

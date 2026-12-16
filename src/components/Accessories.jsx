@@ -3,7 +3,7 @@ import { animate, motion, useMotionValue, useTransform } from 'motion/react';
 import { Title } from './Title.jsx';
 import { useShop } from '../lib/shop.jsx';
 import { amount, format } from '../lib/money.js';
-import { art, byId, shot } from '../data/products.js';
+import { art, base, byId, shot } from '../data/products.js';
 import { reduced, today, useNear } from '../lib/hooks.js';
 
 const pairs = [['w-cobalt', 'strawberry'], ['w-strawberry', 'stripe'], ['w-stripe', 'dot'], ['w-indigo', 'lemon'], ['w-dot', 'ribbon'], ['w-confetti', 'clear']];
@@ -16,7 +16,8 @@ function Snap() {
   const [pulse, setPulse] = useState(0);
   const bench = useRef(null), dock = useRef(null), wallet = useRef(null);
   const x = useMotionValue(0), y = useMotionValue(0);
-  const [w, c] = [byId[pairs[n][0]], byId[pairs[n][1]]];
+  const [w, c] = pairs[n].map((id) => ({ ...base[id], ...byId[id] }));
+  const buyable = pairs[n].map((id) => byId[id]).filter((p) => p && !p.soldOut);
 
   const gap = () => {
     const a = dock.current.getBoundingClientRect(), b = wallet.current.getBoundingClientRect();
@@ -46,16 +47,16 @@ function Snap() {
       <div className="acc-foot">
         <button className="btn ghost" aria-pressed={on} onClick={() => (on ? detach() : attach())}>{on ? 'Pull it off' : 'Snap it on'}</button>
         <div className="mini" role="group" aria-label="Choose a wallet">
-          {pairs.map(([id], i) => <button key={id} aria-pressed={i === n} aria-label={byId[id].name} onClick={() => setN(i)} style={{ background: byId[id].bg }}><img src={shot(id)} alt="" loading="lazy" /></button>)}
+          {pairs.map(([id], i) => <button key={id} aria-pressed={i === n} aria-label={base[id].name} onClick={() => setN(i)} style={{ background: base[id].bg }}><img src={shot(id)} alt="" loading="lazy" /></button>)}
         </div>
-        <button className="btn" onClick={() => { add({ ...c, image: shot(c.id) }); add({ ...w, image: shot(w.id) }, wallet.current); }}>Add both <Sum a={c.usd} b={w.usd} /></button>
+        {buyable.length > 0 && <button className="btn" onClick={() => buyable.forEach((p) => add(p, p.kind === 'wallet' ? wallet.current : undefined))}>{buyable.length > 1 ? 'Add both' : `Add ${buyable[0].name}`} <Sum list={buyable} /></button>}
       </div>
     </div>
   );
 }
-function Sum({ a, b }) {
+function Sum({ list }) {
   const { currency } = useShop();
-  return <span className="price">{format(amount(a, currency) + amount(b, currency), currency)}</span>;
+  return <span className="price">{format(list.reduce((n, p) => n + amount(p.prices, currency), 0), currency)}</span>;
 }
 
 const sheets = [
@@ -75,6 +76,7 @@ function Glass() {
     return () => run.stop();
   }, [seen]);
   const g = sheets[k], p = byId[g.id];
+  const open = p && !p.soldOut;
   const turn = Math.abs(a) / 60;
   return (
     <div className="glass">
@@ -98,7 +100,7 @@ function Glass() {
           {sheets.map((s, i) => <button key={s.id} aria-pressed={i === k} onClick={() => setK(i)}>{s.label}</button>)}
         </div>
         <label className="tilt"><span>Tilt</span><input type="range" min="-60" max="60" value={a} onChange={(e) => { touched.current = true; setA(+e.target.value); }} /></label>
-        <button className="btn" onClick={() => add({ ...p, image: shot(p.id) })}>Add {p.name} <span className="price">{price(p.usd)}</span></button>
+        {open && <button className="btn" onClick={() => add(p)}>Add {p.name} <span className="price">{price(p.prices)}</span></button>}
       </div>
     </div>
   );

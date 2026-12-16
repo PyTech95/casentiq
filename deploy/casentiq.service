@@ -1,0 +1,21 @@
+[Unit]
+Description=Casentiq store API
+After=network.target
+
+[Service]
+User=casentiq
+Group=casentiq
+WorkingDirectory=/var/www/casentiq
+Environment=NODE_ENV=production PORT=4310 HOST=127.0.0.1 BEHIND_PROXY=1 DATA_DIR=/var/lib/casentiq
+ExecStart=/usr/bin/env node --disable-warning=ExperimentalWarning server/index.mjs
+Restart=always
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/casentiq
+
+[Install]
+WantedBy=multi-user.target

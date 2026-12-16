@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { motion, useScroll, useSpring, useTransform } from 'motion/react';
 import { Title } from './Title.jsx';
 import { useShop } from '../lib/shop.jsx';
-import { byId, shot } from '../data/products.js';
+import { base, byId, shot } from '../data/products.js';
 import { reduced, useNear } from '../lib/hooks.js';
 import sky from '../assets/scene/sky.webp';
 import mid from '../assets/scene/mid.webp';
@@ -57,7 +57,7 @@ export default function Holiday() {
         <button className="btn light" onClick={() => goShop('Holiday')}>See the holiday set</button>
       </div>
       <div className="fan">
-        {fan.map(([id, n]) => <FanCase key={id} id={id} n={n} open={open} onOpen={() => setSheet(id)} />)}
+        {fan.map(([id, n]) => <FanCase key={id} id={id} n={n} open={open} onOpen={() => (byId[id] ? setSheet(id) : goShop('Holiday'))} />)}
       </div>
       <motion.img className="layer front" src={front} style={{ y: yFront }} alt="" loading="lazy" />
       <Snow />
@@ -70,7 +70,7 @@ function FanCase({ id, n, open, onOpen }) {
   const rotate = useTransform(open, [0, 1], [0, n * 8]);
   const y = useTransform(open, [0, 1], ['46%', `${Math.abs(n) * Math.abs(n) * 4}%`]);
   return (
-    <motion.button className="fan-case" style={{ x, y, rotate }} whileHover={{ scale: 1.05 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }} onClick={onOpen} aria-label={`View ${byId[id].name}`}>
+    <motion.button className="fan-case" style={{ x, y, rotate }} whileHover={{ scale: 1.05 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }} onClick={onOpen} aria-label={`View ${base[id].name}`}>
       <img src={shot(id)} alt="" loading="lazy" />
     </motion.button>
   );

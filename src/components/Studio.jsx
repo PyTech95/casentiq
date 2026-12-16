@@ -5,7 +5,7 @@ import '@fontsource/caprasimo/400.css';
 import '@fontsource/caveat-brush/400.css';
 import CaseStage from '../three/CaseStage.jsx';
 import { useShop } from '../lib/shop.jsx';
-import { art, byId, shot, thumb } from '../data/products.js';
+import { art, base as byId, shot, store, thumb } from '../data/products.js';
 import { Dice } from './Icons.jsx';
 import { useNear } from '../lib/hooks.js';
 
@@ -69,7 +69,7 @@ export default function Studio() {
   };
   const toBag = () => {
     const word = d.name.trim();
-    add({ id: `custom-${d.print}-${d.face.id}-${d.way}-${d.ink}-${d.frame}-${word}`, name: word ? `${p.name} for ${word}` : `${p.name}, custom frame`, usd: 24, image: shot(d.print), bg: p.bg });
+    add({ id: `custom-${d.print}-${d.face.id}-${d.way}-${d.ink}-${d.frame}-${word}`, name: word ? `${p.name} for ${word}` : `${p.name}, custom frame`, bg: p.bg, custom: { print: d.print, word, lettering: d.face.label, way: d.way === 'side' ? 'Up the case' : 'Across', ink: d.ink, frame: d.frame } });
   };
 
   return (
@@ -102,7 +102,7 @@ export default function Studio() {
             <Group label="Frame">{frames.map(([n, c]) => <Dot key={c} name={n} color={c} on={d.frame === c} go={() => set({ frame: c })} />)}</Group>
           </div>
           <div className="studio-buy">
-            <span className="price big">{price(24)}</span>
+            <span className="price big">{price(store.customPrice)}</span>
             <motion.button className="btn" whileTap={{ scale: 0.96 }} onClick={toBag}>Add this one to bag</motion.button>
           </div>
         </div>

@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { useMotionValueEvent, useScroll, useSpring } from 'motion/react';
 import { Title } from './Title.jsx';
 import CaseStage from '../three/CaseStage.jsx';
-import { art, byId, shot } from '../data/products.js';
+import { art, base, shot } from '../data/products.js';
 
 const parts = [
   { name: 'Camera ring', text: 'Stands taller than the lenses, so a phone laid on its back rests on the ring.', at: ['camring', 3.4, 4.0, 1.4] },
@@ -10,7 +10,7 @@ const parts = [
   { name: 'Magnet ring', text: 'Lines itself up with magnetic chargers, car mounts and our wallets.', at: ['magnets', 2.0, -3.6, 0.1] },
   { name: 'Grip frame', text: 'A softer outer frame with ridges where your fingers sit.', at: ['frame', -4.1, 1.5, 0.5] },
 ];
-const p = byId.poppy;
+const p = base.poppy;
 const look = { src: art(p.art), frame: '#ffb52e', body: p.body, screen: '#ffb59d' };
 const lerp = (a, b, t) => a + (b - a) * t;
 

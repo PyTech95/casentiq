@@ -2,7 +2,9 @@ import { useRef } from 'react';
 import { motion, useScroll, useSpring, useTransform } from 'motion/react';
 import { Title } from './Title.jsx';
 import { useShop } from '../lib/shop.jsx';
-import { byId, printed, thumb } from '../data/products.js';
+import { base, byId, thumb } from '../data/products.js';
+
+const printed = Object.values(base).filter((p) => p.art);
 
 const cols = 8;
 const columns = Array.from({ length: cols }, (_, c) => Array.from({ length: 5 }, (_, r) => printed[(c * 5 + r * 3 + c) % printed.length]));
@@ -19,7 +21,7 @@ export default function PrintWall() {
       <div className="wall-grid">
         {columns.map((list, c) => (
           <motion.div key={c} className="wall-col" style={{ y: c % 2 ? down : up }}>
-            {list.map((p, r) => <button key={`${p.id}${r}`} onClick={() => setSheet(p.id)} tabIndex={-1} aria-hidden="true"><img src={thumb(p.art)} alt="" loading="lazy" width="260" height="543" /></button>)}
+            {list.map((p, r) => <button key={`${p.id}${r}`} onClick={() => byId[p.id] && setSheet(p.id)} tabIndex={-1} aria-hidden="true"><img src={thumb(p.art)} alt="" loading="lazy" width="260" height="543" /></button>)}
           </motion.div>
         ))}
       </div>

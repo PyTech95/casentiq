@@ -19,15 +19,10 @@ export default function ShopGrid() {
   const { filter, setFilter, device } = useShop();
   const [all, setAll] = useState(false);
   useEffect(() => { if (filter !== 'All') setAll(false); }, [filter]);
-  const list = useMemo(() => {
-    if (filter !== 'All') return products.filter((p) => p.set === filter);
-    // deal the sets out in turn so the first rows show the whole range
-    const sets = filters.slice(1).map((f) => products.filter((p) => p.set === f));
-    const out = [];
-    for (let n = 0; out.length < products.length; n++) for (const s of sets) if (s[n]) out.push(s[n]);
-    return out;
-  }, [filter]);
+  const list = useMemo(() => (filter === 'All' ? products : products.filter((p) => p.set === filter)), [filter]);
   const shown = filter === 'All' && !all ? list.slice(0, FIRST) : list;
+  const tile = filter === 'All' && shown.length > 6; // the design-your-own tile takes two places
+  const end = filter === 'All' && shown.length === products.length && list.length > 10;
 
   return (
     <section className="shop wrap" id="shop">
@@ -49,21 +44,24 @@ export default function ShopGrid() {
         <AnimatePresence mode="popLayout" initial={false}>
           {shown.flatMap((p, i) => {
             const card = <ProductCard key={p.id} p={p} index={i} />;
-            return filter === 'All' && i === 6 ? [<StudioTile key="studio-tile" />, card] : [card];
+            return tile && i === 6 ? [<StudioTile key="studio-tile" />, card] : [card];
           })}
-          {filter === 'All' && all && <PickTile key="pick-tile" />}
+          {end && <PickTile key="pick-tile" n={list.length + 2} />}
         </AnimatePresence>
       </div>
-      {filter === 'All' && !all && <div className="more"><button className="btn" onClick={() => setAll(true)}>Show all {products.length} products</button></div>}
+      {shown.length < list.length && <div className="more"><button className="btn" onClick={() => setAll(true)}>Show all {list.length} products</button></div>}
     </section>
   );
 }
 
-function PickTile() {
+function PickTile({ n }) {
   const { setSheet } = useShop();
+  // stretch over whatever is left of the last row, on wide (4) and medium (3) grids
+  const left = (cols) => { const r = cols - (n % cols); return r === cols || r === 1 ? 0 : r; };
+  const fit = [left(4) ? '' : 'no-wide', left(3) ? '' : 'no-mid', n % 2 ? '' : 'no-slim'].join(' ');
   const any = () => setSheet(products[Math.floor(Math.random() * products.length)].id);
   return (
-    <motion.button className="tile pick" onClick={any} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+    <motion.button className={`tile pick ${fit}`} style={{ '--wide': left(4), '--mid': left(3) }} onClick={any} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <span className="tile-text"><strong>Can’t choose?</strong><span>Let chance pick one of the {products.length}.</span><em className="btn">Pick for me</em></span>
       <span className="pick-fan" aria-hidden="true">{['cat', 'lemon', 'moth'].map((id) => <img key={id} src={shot(id)} alt="" loading="lazy" />)}</span>
     </motion.button>

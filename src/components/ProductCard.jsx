@@ -4,10 +4,15 @@ import { useShop } from '../lib/shop.jsx';
 import { shot } from '../data/products.js';
 import { Heart, Plus } from './Icons.jsx';
 
-const kind = { case: 'Magnetic case', wallet: 'Magnetic wallet', glass: 'Screen protector' };
+export const Price = ({ p, className = '' }) => {
+  const { price, currency } = useShop();
+  const was = p.compare?.[currency] > p.prices[currency];
+  return <span className={`price ${className}`}>{was && <s>{price(p.compare)}</s>}{price(p.prices)}</span>;
+};
+const kind = { case: 'Magnetic case', wallet: 'Magnetic wallet', glass: 'Screen protector', other: 'Accessory' };
 
 export default function ProductCard({ p, index = 0 }) {
-  const { price, add, setSheet, saved, toggleSaved } = useShop();
+  const { add, setSheet, saved, toggleSaved } = useShop();
   const img = useRef(null);
   const loved = saved.includes(p.id);
   return (
@@ -20,11 +25,11 @@ export default function ProductCard({ p, index = 0 }) {
           <img className="view-b" src={shot(p.id, 'b')} alt="" loading="lazy" width="640" height="960" />
         </button>
         <button className="card-heart" data-on={loved || undefined} aria-pressed={loved} aria-label={loved ? `Remove ${p.name} from saved` : `Save ${p.name}`} onClick={() => toggleSaved(p.id)}><Heart on={loved} size={20} /></button>
-        <button className="card-add" aria-label={`Add ${p.name} to bag`} onClick={() => add({ ...p, image: shot(p.id) }, img.current)}><Plus size={20} /><span>Add to bag</span></button>
+        {p.soldOut ? <span className="card-sold">Sold out</span> : <button className="card-add" aria-label={`Add ${p.name} to bag`} onClick={() => add(p, img.current)}><Plus size={20} /><span>Add to bag</span></button>}
       </div>
       <div className="card-info">
         <h3>{p.name}</h3>
-        <span className="price">{price(p.usd)}</span>
+        <Price p={p} />
         <p>{p.clear ? 'Clear magnetic case' : kind[p.kind]}</p>
       </div>
     </motion.article>

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { amount, currencies, format } from './money.js';
+import { byId, shot, store } from '../data/products.js';
 
 const Shop = createContext(null);
 export const useShop = () => useContext(Shop);
@@ -29,7 +30,13 @@ export function ShopProvider({ children }) {
   const [savedCurrency, setCurrency] = useStored('currency', 'USD');
   const currency = currencies[savedCurrency] ? savedCurrency : 'USD';
   const [device, setDevice] = useStored('device', 'iPhone 18 Pro Max');
-  const [bag, setBag] = useStored('bag', []);
+  const [stored, setBag] = useStored('bag2', []);
+  // names, prices and pictures always come from the live catalogue
+  const bag = useMemo(() => stored.flatMap((x) => {
+    if (x.custom) return [{ ...x, prices: store.customPrice, image: shot(x.custom.print), bg: x.bg }];
+    const p = byId[x.id];
+    return p ? [{ ...x, name: p.name, prices: p.prices, image: shot(p.id), bg: p.bg, soldOut: p.soldOut }] : [];
+  }), [stored]);
   const [saved, setSaved] = useStored('saved', []);
   const [filter, setFilter] = useState('All');
   const [panel, setPanel] = useState(null); // 'bag' | 'search' | 'menu' | null
@@ -46,16 +53,16 @@ export function ShopProvider({ children }) {
 
   const add = useCallback(
     (item, from) => {
-      // item: { id, name, usd, image, bg, note }
-      const note = item.note ?? (item.kind === 'wallet' ? 'Fits any magnetic case' : device);
+      // item: a product, or { id, name, bg, custom } for a design-your-own case
+      const note = item.note ?? (item.kind === 'wallet' ? 'Fits any magnetic case' : item.kind === 'other' ? '' : device);
       const key = `${item.id}|${note}`;
       setBag((b) => {
         const hit = b.find((x) => x.key === key);
-        return hit ? b.map((x) => (x.key === key ? { ...x, qty: x.qty + 1 } : x)) : [...b, { key, id: item.id, name: item.name, usd: item.usd, image: item.image, bg: item.bg, note, qty: 1 }];
+        return hit ? b.map((x) => (x.key === key ? { ...x, qty: x.qty + 1 } : x)) : [...b, { key, id: item.id, name: item.name, bg: item.bg, custom: item.custom, note, qty: 1 }];
       });
       if (from) {
         const r = from.getBoundingClientRect();
-        setFlight({ image: item.image, x: r.left, y: r.top, w: r.width, h: r.height, n: Date.now() });
+        setFlight({ image: shot(item.custom?.print ?? item.id), x: r.left, y: r.top, w: r.width, h: r.height, n: Date.now() });
       }
       say(`${item.name} is in your bag`);
     },
@@ -74,9 +81,11 @@ export function ShopProvider({ children }) {
   const value = useMemo(
     () => ({
       currency, setCurrency, device, setDevice, bag, add, setQty, saved, toggleSaved, filter, setFilter, panel, setPanel, sheet, setSheet, toast, say, flight, setFlight, goShop,
-      price: (usd) => format(amount(usd, currency), currency),
+      price: (prices) => format(amount(prices, currency), currency),
+      cents: (n, code = currency) => format(n / 100, code),
+      clearBag: () => setBag([]),
       count: bag.reduce((n, x) => n + x.qty, 0),
-      subtotal: format(bag.reduce((n, x) => n + amount(x.usd, currency) * x.qty, 0), currency),
+      subtotal: format(bag.reduce((n, x) => n + amount(x.prices, currency) * x.qty, 0), currency),
     }),
     [currency, device, bag, saved, filter, panel, sheet, toast, flight, add, setQty, toggleSaved, goShop, say, setCurrency, setDevice]
   );

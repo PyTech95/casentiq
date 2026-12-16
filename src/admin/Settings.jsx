@@ -1,0 +1,63 @@
+import { useState } from 'react';
+import { del, post, put } from './api.js';
+import { Btn, CURRENCIES, Card, Check, Field, Loading, Page, Pill, Sure, useAction, useLoad, useUnsaved, when } from './ui.jsx';
+
+export default function Settings({ user }) {
+  const owner = user.role === 'owner';
+  return <Page title="Settings" narrow>{owner && <Store />}{owner && <Staff />}<Password /></Page>;
+}
+
+function Store() {
+  const { data, error, load, set: put_ } = useLoad('/settings');
+  const [edit, setEdit] = useState({}), [busy, act] = useAction();
+  const dirty = Object.keys(edit).length > 0;
+  useUnsaved(dirty);
+  if (!data) return <Loading error={error} retry={load} />;
+  const s = { ...data.settings, ...edit }, set = (d) => setEdit((v) => ({ ...v, ...d }));
+  const save = async (e) => { e.preventDefault(); const r = await act(() => put('/settings', edit), 'Settings saved'); if (r) { put_({ ...data, settings: r.settings }); setEdit({}); } };
+  const ship = (c, k, v) => set({ shipping: { ...s.shipping, [c]: { ...s.shipping[c], [k]: v } } });
+  return (
+    <form onSubmit={save}>
+      <Card title="Checkout">
+        <fieldset className="choices"><legend className="sr">Checkout</legend>{[['test', 'Test mode', 'Shoppers can try the checkout. Orders are marked as tests and stock does not change.'], ['live', 'Live', 'Real orders. Switch this on when prices, stock and delivery are right.'], ['off', 'Closed', 'The shop can be seen, but nobody can order.']].map(([k, t, d]) => <label key={k} data-on={s.checkout === k || undefined}><input type="radio" name="checkout" checked={s.checkout === k} onChange={() => set({ checkout: k })} /><span><strong>{t}</strong>{d}</span></label>)}</fieldset>
+        <h3>Ways to pay</h3>
+        <Check label="Cash on delivery" checked={s.methods.cod} onChange={(e) => set({ methods: { ...s.methods, cod: e.target.checked } })} />
+        <Check label="Payment link" hint="You send the customer a link yourself after checking the order." checked={s.methods.link} onChange={(e) => set({ methods: { ...s.methods, link: e.target.checked } })} />
+        {data.tests > 0 && <p className="row"><span>{data.tests} test {data.tests === 1 ? 'order' : 'orders'} saved.</span><Sure ask="Yes, delete all test orders" onYes={async () => { if (await act(() => del('/orders/tests'), 'Test orders deleted')) load(); }}>Delete test orders</Sure></p>}
+      </Card>
+      <Card title="Contact details">
+        <Field label="Store name" value={s.storeName} required maxLength={200} onChange={(e) => set({ storeName: e.target.value })} />
+        <div className="cols"><Field label="Email" type="email" value={s.email} onChange={(e) => set({ email: e.target.value })} /><Field label="Phone" type="tel" value={s.phone} onChange={(e) => set({ phone: e.target.value })} /></div>
+        <Field label="WhatsApp number" type="tel" value={s.whatsapp} onChange={(e) => set({ whatsapp: e.target.value })} hint="With the country code, such as +91 98765 43210. Leave empty to hide it." />
+      </Card>
+      <Card title="Delivery charges">
+        <div className="prices">{Object.entries(CURRENCIES).map(([c, [sym, name]]) => <div key={c}><h3>{name}</h3><Field label="Charge" prefix={sym} type="number" min={0} step="0.01" value={s.shipping[c].rate ?? ''} onChange={(e) => ship(c, 'rate', e.target.value)} /><Field label="Free from" prefix={sym} type="number" min={0} step="0.01" value={s.shipping[c].freeOver ?? ''} onChange={(e) => ship(c, 'freeOver', e.target.value)} /></div>)}</div>
+        <small className="muted">Put 0 for free delivery. If the charge is empty, checkout says “To be confirmed”.</small>
+      </Card>
+      <Card title="Design-your-own case"><div className="prices">{Object.entries(CURRENCIES).map(([c, [sym, name]]) => <Field key={c} label={name} prefix={sym} type="number" min={0} step="0.01" required value={s.customPrice[c]} onChange={(e) => set({ customPrice: { ...s.customPrice, [c]: e.target.value } })} />)}</div></Card>
+      <Card title="Pages"><Field label="Delivery page" as="textarea" rows={5} value={s.deliveryText} maxLength={6000} onChange={(e) => set({ deliveryText: e.target.value })} /><Field label="Returns page" as="textarea" rows={5} value={s.returnsText} maxLength={6000} onChange={(e) => set({ returnsText: e.target.value })} /></Card>
+      <Card title="Stock"><Field label="Warn me when stock is at or below" type="number" min={0} step={1} value={s.lowStock} onChange={(e) => set({ lowStock: e.target.value })} /></Card>
+      <div className="savebar" data-on={dirty || undefined}><span>You have unsaved changes</span><Btn onClick={() => setEdit({})}>Undo</Btn><button className="btn primary" disabled={busy || !dirty}>{busy ? 'Saving…' : 'Save settings'}</button></div>
+    </form>
+  );
+}
+
+function Staff() {
+  const { data, error, load } = useLoad('/staff');
+  const [busy, act] = useAction(), [open, setOpen] = useState(false);
+  if (!data) return <Loading error={error} retry={load} />;
+  const add = async (e) => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.currentTarget)); if (await act(() => post('/staff', f), 'Team member added')) { setOpen(false); load(); } };
+  return (
+    <Card title="Team" action={<Btn onClick={() => setOpen(!open)}>{open ? 'Close' : 'Add a person'}</Btn>}>
+      <p className="muted">Team members can work with orders, products and inquiries. Only the owner can change settings and the team.</p>
+      {open && <form className="boxed" onSubmit={add}><Field label="Name" name="name" required maxLength={80} autoComplete="off" /><Field label="Login ID" name="login" required minLength={3} autoComplete="off" /><Field label="Password" name="password" type="password" required minLength={10} autoComplete="new-password" hint="At least 10 characters. Share it with them privately; they can change it here." /><button className="btn primary" disabled={busy}>Add</button></form>}
+      <ul className="rows boxed">{data.staff.map((u) => <li key={u.id}><div><span><strong>{u.name}</strong><small>{u.login}, last seen {u.last_login ? when(u.last_login) : 'never'}</small></span>{u.role === 'owner' ? <Pill s="active">Owner</Pill> : <Sure ask="Yes, remove" onYes={async () => { if (await act(() => del(`/staff/${u.id}`), 'Removed')) load(); }}>Remove</Sure>}</div></li>)}</ul>
+    </Card>
+  );
+}
+
+function Password() {
+  const [busy, act] = useAction();
+  const save = async (e) => { e.preventDefault(); const form = e.currentTarget, f = Object.fromEntries(new FormData(form)); if (await act(() => post('/password', f), 'Password changed. Other devices have been signed out.')) form.reset(); };
+  return <Card title="Your password"><form className="form" onSubmit={save}><input type="text" name="username" autoComplete="username" hidden readOnly /><Field label="Current password" name="current" type="password" required autoComplete="current-password" /><Field label="New password" name="next" type="password" required minLength={10} autoComplete="new-password" hint="At least 10 characters" /><button className="btn primary" disabled={busy}>Change password</button></form></Card>;
+}
