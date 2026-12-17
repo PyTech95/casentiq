@@ -41,7 +41,7 @@ function lockScreen(color) {
   c.width = 512; c.height = 1070;
   const x = c.getContext('2d');
   const g = x.createLinearGradient(0, 0, 512, 1070);
-  g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, color); g.addColorStop(1, '#2746d8');
+  g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, color); g.addColorStop(1, '#2b2b33');
   x.fillStyle = g; x.fillRect(0, 0, 512, 1070);
   x.globalAlpha = 0.35;
   for (let i = 0; i < 6; i++) { x.fillStyle = i % 2 ? '#fff' : color; x.beginPath(); x.ellipse(120 + i * 60, 1000 - i * 110, 330 - i * 34, 150, -0.6, 0, 7); x.fill(); }

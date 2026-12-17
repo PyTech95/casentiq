@@ -21,9 +21,21 @@ function Store() {
       <Card title="Checkout">
         <fieldset className="choices"><legend className="sr">Checkout</legend>{[['test', 'Test mode', 'Shoppers can try the checkout. Orders are marked as tests and stock does not change.'], ['live', 'Live', 'Real orders. Switch this on when prices, stock and delivery are right.'], ['off', 'Closed', 'The shop can be seen, but nobody can order.']].map(([k, t, d]) => <label key={k} data-on={s.checkout === k || undefined}><input type="radio" name="checkout" checked={s.checkout === k} onChange={() => set({ checkout: k })} /><span><strong>{t}</strong>{d}</span></label>)}</fieldset>
         <h3>Ways to pay</h3>
-        <Check label="Cash on delivery" checked={s.methods.cod} onChange={(e) => set({ methods: { ...s.methods, cod: e.target.checked } })} />
+        <Check label="Pay online with Razorpay" hint={s.razorpay.keyId && (s.razorpay.saved || s.razorpay.keySecret) ? 'Cards, UPI, net banking and wallets. Needs the keys below.' : 'Add your Razorpay keys below to switch this on.'} checked={s.methods.online} disabled={!s.razorpay.keyId || !(s.razorpay.saved || s.razorpay.keySecret)} onChange={(e) => set({ methods: { ...s.methods, online: e.target.checked } })} />
+        <Check label="Cash on delivery" hint="Only offered for addresses in India." checked={s.methods.cod} onChange={(e) => set({ methods: { ...s.methods, cod: e.target.checked } })} />
         <Check label="Payment link" hint="You send the customer a link yourself after checking the order." checked={s.methods.link} onChange={(e) => set({ methods: { ...s.methods, link: e.target.checked } })} />
         {data.tests > 0 && <p className="row"><span>{data.tests} test {data.tests === 1 ? 'order' : 'orders'} saved.</span><Sure ask="Yes, delete all test orders" onYes={async () => { if (await act(() => del('/orders/tests'), 'Test orders deleted')) load(); }}>Delete test orders</Sure></p>}
+      </Card>
+      <Card title="Online payments (Razorpay)">
+        <p className="muted">In Razorpay, open Account and Settings, then API Keys, and generate a key. Use the test key first: test payments go through without real money. For dollars, pounds, euros and Australian dollars, ask Razorpay to turn on International Payments.</p>
+        <div className="cols"><Field label="Key ID" value={s.razorpay.keyId} placeholder="rzp_live_…" autoComplete="off" onChange={(e) => set({ razorpay: { ...s.razorpay, keyId: e.target.value.trim() } })} /><Field label="Key secret" type="password" autoComplete="new-password" value={s.razorpay.keySecret} placeholder={s.razorpay.saved ? 'Saved. Type a new one to change it.' : ''} onChange={(e) => set({ razorpay: { ...s.razorpay, keySecret: e.target.value.trim() } })} /></div>
+      </Card>
+      <Card title="Offers">
+        <h3>Multi-buy savings</h3>
+        <p className="muted">The biggest step the bag reaches comes off at checkout. If the shopper also has a discount code, the bigger saving is used.</p>
+        {s.multibuy.map((t, i) => <div className="cols" key={i}><Field label="Items in the bag" type="number" min={2} max={50} step={1} required value={t.qty} onChange={(e) => set({ multibuy: s.multibuy.map((x, j) => (j === i ? { ...x, qty: e.target.value } : x)) })} /><Field label="Percent off" type="number" min={1} max={90} step={1} required value={t.percent} onChange={(e) => set({ multibuy: s.multibuy.map((x, j) => (j === i ? { ...x, percent: e.target.value } : x)) })} /><Btn onClick={() => set({ multibuy: s.multibuy.filter((x, j) => j !== i) })}>Remove</Btn></div>)}
+        {s.multibuy.length < 4 && <Btn onClick={() => set({ multibuy: [...s.multibuy, { qty: (Number(s.multibuy.at(-1)?.qty) || 1) + 1, percent: 20 }] })}>Add a step</Btn>}
+        <Field label="Days to return an item" type="number" min={0} max={90} step={1} value={s.returnDays} onChange={(e) => set({ returnDays: e.target.value })} />
       </Card>
       <Card title="Contact details">
         <Field label="Store name" value={s.storeName} required maxLength={200} onChange={(e) => set({ storeName: e.target.value })} />
@@ -32,10 +44,10 @@ function Store() {
       </Card>
       <Card title="Delivery charges">
         <div className="prices">{Object.entries(CURRENCIES).map(([c, [sym, name]]) => <div key={c}><h3>{name}</h3><Field label="Charge" prefix={sym} type="number" min={0} step="0.01" value={s.shipping[c].rate ?? ''} onChange={(e) => ship(c, 'rate', e.target.value)} /><Field label="Free from" prefix={sym} type="number" min={0} step="0.01" value={s.shipping[c].freeOver ?? ''} onChange={(e) => ship(c, 'freeOver', e.target.value)} /></div>)}</div>
-        <small className="muted">Put 0 for free delivery. If the charge is empty, checkout says “To be confirmed”.</small>
+        <small className="muted">Put 0 for free delivery. “Free from” is the order value from which delivery is free; it is shown across the shop. If the charge is empty, checkout says “To be confirmed”.</small>
       </Card>
       <Card title="Design-your-own case"><div className="prices">{Object.entries(CURRENCIES).map(([c, [sym, name]]) => <Field key={c} label={name} prefix={sym} type="number" min={0} step="0.01" required value={s.customPrice[c]} onChange={(e) => set({ customPrice: { ...s.customPrice, [c]: e.target.value } })} />)}</div></Card>
-      <Card title="Pages"><Field label="Delivery page" as="textarea" rows={5} value={s.deliveryText} maxLength={6000} onChange={(e) => set({ deliveryText: e.target.value })} /><Field label="Returns page" as="textarea" rows={5} value={s.returnsText} maxLength={6000} onChange={(e) => set({ returnsText: e.target.value })} /></Card>
+      <Card title="Pages"><p className="muted">The shipping, returns, size guide and payment pages are written for you. Anything you add here is shown at the end of those pages.</p><Field label="Extra note on the shipping page" as="textarea" rows={5} value={s.deliveryText} maxLength={6000} onChange={(e) => set({ deliveryText: e.target.value })} /><Field label="Extra note on the returns page" as="textarea" rows={5} value={s.returnsText} maxLength={6000} onChange={(e) => set({ returnsText: e.target.value })} /></Card>
       <Card title="Stock"><Field label="Warn me when stock is at or below" type="number" min={0} step={1} value={s.lowStock} onChange={(e) => set({ lowStock: e.target.value })} /></Card>
       <div className="savebar" data-on={dirty || undefined}><span>You have unsaved changes</span><Btn onClick={() => setEdit({})}>Undo</Btn><button className="btn primary" disabled={busy || !dirty}>{busy ? 'Saving…' : 'Save settings'}</button></div>
     </form>

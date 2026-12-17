@@ -38,19 +38,25 @@ export const tx = (fn) => {
   try { const r = fn(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; }
 };
 
-export const CURRENCIES = ['USD', 'GBP', 'EUR', 'INR'];
+export const CURRENCIES = ['USD', 'GBP', 'EUR', 'AUD', 'INR'];
 const defaults = {
   storeName: 'Casentiq', email: '', phone: '', whatsapp: '',
   checkout: 'test', // 'test' | 'live' | 'off'
-  methods: { cod: true, link: true },
-  shipping: { USD: { rate: null, freeOver: null }, GBP: { rate: null, freeOver: null }, EUR: { rate: null, freeOver: null }, INR: { rate: null, freeOver: null } },
-  customPrice: { USD: 24, GBP: 18.5, EUR: 22, INR: 2249 },
+  methods: { cod: true, link: true, online: false },
+  // delivery charge per order, and the order value from which delivery is free
+  shipping: { USD: { rate: 4.99, freeOver: 35 }, GBP: { rate: 3.99, freeOver: 28 }, EUR: { rate: 4.49, freeOver: 32 }, AUD: { rate: 7.99, freeOver: 55 }, INR: { rate: 99, freeOver: 999 } },
+  customPrice: { USD: 24, GBP: 18.5, EUR: 22, AUD: 38, INR: 2249 },
+  // buy more, save more: the biggest step the bag reaches applies
+  multibuy: [{ qty: 2, percent: 10 }, { qty: 3, percent: 15 }],
+  returnDays: 7,
+  razorpay: { keyId: '', keySecret: '' },
   lowStock: 5,
   deliveryText: '', returnsText: '', notice: '',
 };
+const merge = (d, v) => (d && v && typeof d === 'object' && !Array.isArray(d) && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys({ ...d, ...v }).map((k) => [k, k in d ? merge(d[k], v[k]) : v[k]])) : v === undefined ? d : v);
 export const settings = () => {
   const s = structuredClone(defaults);
-  for (const { key, value } of all('SELECT key,value FROM settings')) if (key in s) s[key] = JSON.parse(value);
+  for (const { key, value } of all('SELECT key,value FROM settings')) if (key in s) s[key] = merge(s[key], JSON.parse(value));
   return s;
 };
 export const setSetting = (key, value) => run('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', key, JSON.stringify(value));
@@ -65,6 +71,23 @@ if (!meta.get('seeded')) {
     seed.products.forEach((p, i) => run(`INSERT OR IGNORE INTO products(id,name,kind,collection,description,status,prices,sku,bg,frame,body,art,clear,builtin,position,created,updated) VALUES(?,?,?,?,?,'active',?,?,?,?,?,?,?,1,?,?,?)`,
       p.id, p.name, p.kind, p.set, p.blurb, JSON.stringify(p.prices), `CQ-${p.id.toUpperCase()}`, p.bg, p.frame ?? null, p.body ?? null, p.art ?? null, p.clear ? 1 : 0, i, now(), now()));
     meta.set('seeded', now());
+  });
+}
+
+// Online payments: the Razorpay order and payment behind an order
+for (const c of ['pay_ref', 'pay_id']) if (!all('PRAGMA table_info(orders)').some((x) => x.name === c)) db.exec(`ALTER TABLE orders ADD COLUMN ${c} TEXT`);
+for (const c of ['image_c', 'image_d']) if (!all('PRAGMA table_info(products)').some((x) => x.name === c)) db.exec(`ALTER TABLE products ADD COLUMN ${c} TEXT`);
+
+// Round 2: Australian dollars, and delivery charges in place of "to be confirmed"
+if (!meta.get('round2')) {
+  tx(() => {
+    for (const p of all('SELECT id,prices FROM products')) {
+      const q = JSON.parse(p.prices);
+      if (q.AUD == null && q.USD != null) { q.AUD = Math.round(q.USD * 1.6); run('UPDATE products SET prices=? WHERE id=?', JSON.stringify(q), p.id); }
+    }
+    const ship = get("SELECT value FROM settings WHERE key='shipping'");
+    if (ship && Object.values(JSON.parse(ship.value)).every((v) => v.rate == null)) run("DELETE FROM settings WHERE key='shipping'");
+    meta.set('round2', now());
   });
 }
 export default db;

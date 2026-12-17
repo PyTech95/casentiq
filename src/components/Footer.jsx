@@ -4,6 +4,7 @@ import { send } from '../lib/api.js';
 import { filters, online, store } from '../data/products.js';
 import { CurrencyPicker } from './Header.jsx';
 import { FooterLogo } from './Logo.jsx';
+import { PayMarks } from './Info.jsx';
 
 export default function Footer() {
   const { goShop, setPanel } = useShop();
@@ -21,8 +22,8 @@ export default function Footer() {
           {done ? <p role="status">{done}</p> : <div><input id="email" name="email" type="email" required placeholder="you@example.com" autoComplete="email" /><button className="btn light">Sign up</button></div>}
         </form>
         <nav aria-label="Shop links"><h3>Shop</h3>{filters.slice(1, 8).map((f) => <button key={f} onClick={() => goShop(f)}>{f}</button>)}</nav>
-        <nav aria-label="Help links"><h3>Help</h3>{[['Delivery', 'delivery'], ['Returns', 'returns'], ['Track an order', 'track'], ['Contact', 'contact']].map(([t, p]) => <button key={t} onClick={() => setPanel(p)}>{t}</button>)}</nav>
-        <div className="foot-cur"><h3>Prices in</h3><CurrencyPicker id="currency-foot" /></div>
+        <nav aria-label="Help links"><h3>Help</h3>{[['Shipping and delivery', 'delivery'], ['Returns and refunds', 'returns'], ['Free shipping and offers', 'offers'], ['Size guide', 'size'], ['Ways to pay', 'payments'], ['Track an order', 'track'], ['Contact', 'contact']].map(([t, p]) => <button key={t} onClick={() => setPanel(p)}>{t}</button>)}</nav>
+        <div className="foot-cur"><h3>Prices in</h3><CurrencyPicker id="currency-foot" /><h3>We accept</h3><PayMarks /></div>
       </div>
       <FooterLogo />
       <div className="wrap legal">

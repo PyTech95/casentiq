@@ -3,11 +3,13 @@ import { AnimatePresence, motion } from 'motion/react';
 import CaseStage from '../three/CaseStage.jsx';
 import { useShop } from '../lib/shop.jsx';
 import { useDialog } from '../lib/hooks.js';
-import { art, byId, products, shot, store } from '../data/products.js';
+import { art, byId, gallery, products, shot, store } from '../data/products.js';
+import { mm, phones, specsFor, withCase } from '../data/specs.js';
+import Info, { offerLines, topics } from './Info.jsx';
 import { DeviceSelect } from './ShopGrid.jsx';
 import { Price } from './ProductCard.jsx';
 import Checkout from './Checkout.jsx';
-import { Contact, Policy, Track } from './Help.jsx';
+import { Contact, Track } from './Help.jsx';
 import { Close, Heart, Minus, Plus, Search, Spin } from './Icons.jsx';
 
 const ease = [0.2, 0.8, 0.2, 1];
@@ -22,7 +24,7 @@ export default function Overlays() {
       <AnimatePresence>{panel === 'checkout' && <Checkout key="checkout" />}</AnimatePresence>
       <AnimatePresence>{panel === 'contact' && <Contact key="contact" />}</AnimatePresence>
       <AnimatePresence>{panel === 'track' && <Track key="track" />}</AnimatePresence>
-      <AnimatePresence>{(panel === 'delivery' || panel === 'returns') && <Policy key="policy" which={panel} />}</AnimatePresence>
+      <AnimatePresence>{topics[panel] && <Info key={panel} which={panel} />}</AnimatePresence>
       <AnimatePresence>{sheet && byId[sheet] && <ProductSheet key="sheet" p={byId[sheet]} />}</AnimatePresence>
       <AnimatePresence>{toast && <motion.div key={toast} className="toast" role="status" initial={{ y: 60, opacity: 0, x: '-50%' }} animate={{ y: 0, opacity: 1, x: '-50%' }} exit={{ y: 30, opacity: 0, x: '-50%' }} transition={{ type: 'spring', stiffness: 420, damping: 30 }}>{toast}</motion.div>}</AnimatePresence>
       {flight && <Flight key={flight.n} f={flight} />}
@@ -102,28 +104,40 @@ function SearchPanel() {
 }
 
 function ProductSheet({ p }) {
-  const { setSheet, add, saved, toggleSaved, device } = useShop();
+  const { setSheet, setPanel, add, saved, toggleSaved, device, currency } = useShop();
   const close = () => setSheet(null);
   const ref = useDialog(true, close);
-  const live = !!p.art && !p.a; // a picture uploaded in the admin panel replaces the 3D view
-  const views = shot(p.id, 'b') !== shot(p.id, 'a') ? ['a', 'b'] : ['a'];
-  const [view, setView] = useState(live ? 'live' : 'a');
+  const pics = gallery(p.id);
+  const spin = !!p.art && !p.a; // a picture uploaded in the admin panel replaces the 3D view
+  const [view, setView] = useState(0); // a picture's index, or 'live' for the 3D view
+  const [dir, setDir] = useState(1);
   const loved = saved.includes(p.id);
   const pair = (x) => x.id === `w-${p.id}` || `w-${x.id}` === p.id;
   const also = products.filter((x) => x.id !== p.id && (x.set === p.set || x.id === `w-${p.id}` || `w-${x.id}` === p.id)).sort((x, y) => pair(y) - pair(x)).slice(0, 4);
-  useEffect(() => { setView(live ? 'live' : 'a'); ref.current?.scrollTo(0, 0); }, [p.id, live, ref]);
+  useEffect(() => { setView(0); ref.current?.scrollTo(0, 0); }, [p.id, ref]);
+  const go = (by) => { setDir(by); setView((v) => ((v === 'live' ? 0 : v) + by + pics.length) % pics.length); };
+  const phone = phones[device];
+  const forPhone = p.kind === 'case' || p.kind === 'glass';
+  const names = ['Back', 'Angle', 'Side', 'Front'];
   return (
     <div className="over">
       <Scrim onClick={close} />
       <motion.div className="sheet" role="dialog" aria-modal="true" aria-label={p.name} tabIndex={-1} ref={ref} initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ duration: 0.5, ease }}>
         <button className="icon sheet-close" aria-label="Close" onClick={close}><Close /></button>
-        <motion.div className="sheet-media" animate={{ background: p.bg }}>
-          {view === 'live' ? <CaseStage key={p.id} look={{ src: art(p.art), frame: p.frame, body: p.body, screen: p.bg }} still={shot(p.id)} options={{ fit: 20.5 }} label={`${p.name} in 3D. Drag to turn it.`} /> : <img className="sheet-img" src={shot(p.id, view)} alt={`${p.name}, ${view === 'a' ? 'front' : 'angled'} view`} />}
-          <div className="views" role="group" aria-label="Views">
-            {live && <button aria-pressed={view === 'live'} onClick={() => setView('live')}><Spin size={18} />Spin it</button>}
-            {(live || views.length > 1) && views.map((v) => <button key={v} className="pic" aria-pressed={view === v} aria-label={v === 'a' ? 'Front view' : 'Angled view'} onClick={() => setView(v)}><img src={shot(p.id, v)} alt="" /></button>)}
+        <div className="sheet-media" style={{ background: p.bg }}>
+          {view === 'live' ? <CaseStage key={p.id} look={{ src: art(p.art), frame: p.frame, body: p.body, screen: p.hue ?? p.bg }} still={shot(p.id)} options={{ fit: 20.5 }} label={`${p.name} in 3D. Drag to turn it.`} /> : (
+            <AnimatePresence initial={false} custom={dir} mode="popLayout">
+              <motion.img key={`${p.id}-${view}`} className="sheet-img" src={pics[view]} alt={`${p.name}, ${(names[view] ?? `picture ${view + 1}`).toLowerCase()} view`} custom={dir}
+                initial={{ opacity: 0, x: dir * 60 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: dir * -60 }} transition={{ duration: 0.3, ease }}
+                drag={pics.length > 1 ? 'x' : false} dragConstraints={{ left: 0, right: 0 }} dragElastic={0.4} onDragEnd={(e, i) => { if (Math.abs(i.offset.x) > 60) go(i.offset.x < 0 ? 1 : -1); }} />
+            </AnimatePresence>
+          )}
+          {pics.length > 1 && view !== 'live' && <><button className="icon arrow prev" aria-label="Previous picture" onClick={() => go(-1)}>‹</button><button className="icon arrow next" aria-label="Next picture" onClick={() => go(1)}>›</button></>}
+          <div className="views" role="group" aria-label="Pictures">
+            {pics.map((src, i) => <button key={src} className="pic" aria-pressed={view === i} aria-label={`${names[i] ?? 'Picture'} view`} onClick={() => { setDir(i > view ? 1 : -1); setView(i); }}><img src={src} alt="" /></button>)}
+            {spin && <button aria-pressed={view === 'live'} onClick={() => setView('live')}><Spin size={18} />3D</button>}
           </div>
-        </motion.div>
+        </div>
         <div className="sheet-info">
           <h2>{p.name}</h2>
           <Price p={p} className="big" />
@@ -132,6 +146,35 @@ function ProductSheet({ p }) {
           <div className="row">
             <button className="btn grow" disabled={p.soldOut} onClick={() => add(p)}>{p.soldOut ? 'Sold out' : 'Add to bag'}</button>
             <button className="icon ring-btn" aria-pressed={loved} aria-label={loved ? 'Remove from saved' : 'Save for later'} onClick={() => toggleSaved(p.id)}><Heart on={loved} /></button>
+          </div>
+          <ul className="perks-mini">{offerLines(currency).map((l) => <li key={l}>{l}</li>)}</ul>
+          <div className="facts-acc">
+            <details open>
+              <summary>Specifications</summary>
+              <dl className="spec">{specsFor(p).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+            </details>
+            {forPhone && (
+              <details>
+                <summary>Phone details and size</summary>
+                <dl className="spec">
+                  <div><dt>Made for</dt><dd>{device}</dd></div>
+                  {phone && <div><dt>Screen</dt><dd>{phone.screen} inches</dd></div>}
+                  {phone?.dims && <div><dt>Phone size</dt><dd>{mm(phone.dims)}{phone.grams ? `, ${phone.grams} g` : ''}</dd></div>}
+                  {phone?.dims && p.kind === 'case' && <div><dt>With the case on</dt><dd>{mm(withCase(phone.dims))}</dd></div>}
+                </dl>
+                <button className="link" onClick={() => setPanel('size')}>See the full size guide</button>
+              </details>
+            )}
+            <details>
+              <summary>Shipping</summary>
+              <p>Sent within 1 to 2 working days. India 3 to 6 working days; USA, UK, Europe and Australia 7 to 12 working days, tracked.</p>
+              <button className="link" onClick={() => setPanel('delivery')}>Shipping and delivery times</button>
+            </details>
+            <details>
+              <summary>Returns</summary>
+              <p>Easy returns within {store.returnDays ?? 7} days of delivery. Damaged on arrival? We replace it free.</p>
+              <button className="link" onClick={() => setPanel('returns')}>Returns and refunds</button>
+            </details>
           </div>
           {also.length > 0 && <h3>Goes with it</h3>}
           <div className="also">{also.map((x) => <button key={x.id} onClick={() => setSheet(x.id)} aria-label={x.name} style={{ background: x.bg }}><img src={shot(x.id)} alt="" /></button>)}</div>

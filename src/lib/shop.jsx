@@ -33,7 +33,7 @@ export function ShopProvider({ children }) {
   const [stored, setBag] = useStored('bag2', []);
   // names, prices and pictures always come from the live catalogue
   const bag = useMemo(() => stored.flatMap((x) => {
-    if (x.custom) return [{ ...x, prices: store.customPrice, image: shot(x.custom.print), bg: x.bg }];
+    if (x.custom) return [{ ...x, prices: store.customPrice, image: x.custom.preview ?? shot(x.custom.print), bg: x.bg }];
     const p = byId[x.id];
     return p ? [{ ...x, name: p.name, prices: p.prices, image: shot(p.id), bg: p.bg, soldOut: p.soldOut }] : [];
   }), [stored]);
@@ -62,7 +62,7 @@ export function ShopProvider({ children }) {
       });
       if (from) {
         const r = from.getBoundingClientRect();
-        setFlight({ image: shot(item.custom?.print ?? item.id), x: r.left, y: r.top, w: r.width, h: r.height, n: Date.now() });
+        setFlight({ image: item.custom?.preview ?? shot(item.custom?.print ?? item.id), x: r.left, y: r.top, w: r.width, h: r.height, n: Date.now() });
       }
       say(`${item.name} is in your bag`);
     },

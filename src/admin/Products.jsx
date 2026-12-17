@@ -60,7 +60,7 @@ function Bulk({ kind, n, busy, collections, onClose, onSave }) {
   </Modal>;
 }
 
-const blank = { name: '', kind: 'case', set: '', blurb: '', status: 'draft', prices: { USD: '', GBP: '', EUR: '', INR: '' }, compare: {}, sku: '', track: true, stock: 0, bg: '#d3def9', a: null, b: null };
+const blank = { name: '', kind: 'case', set: '', blurb: '', status: 'draft', prices: { USD: '', GBP: '', EUR: '', AUD: '', INR: '' }, compare: {}, sku: '', track: true, stock: 0, bg: '#d3def9', a: null, b: null };
 export function Product({ id }) {
   const isNew = id === 'new' || id.startsWith('copy-');
   const { data, error, load } = useLoad('/products');
@@ -91,7 +91,8 @@ function ProductForm({ start, id, collections }) {
           <div>
             <Card><Field label="Title" value={p.name} required maxLength={90} onChange={(e) => set({ name: e.target.value })} /><Field label="Description" as="textarea" rows={5} value={p.blurb} maxLength={3000} onChange={(e) => set({ blurb: e.target.value })} /></Card>
             <Card title="Pictures">
-              <div className="pics"><Picture label="Main picture" p={p} side="a" set={set} /><Picture label="Second picture, shown on hover" p={p} side="b" set={set} /></div>
+              <div className="pics"><Picture label="Main picture" p={p} side="a" set={set} /><Picture label="Second picture, shown on hover" p={p} side="b" set={set} /><Picture label="Third picture (side)" p={p} side="c" set={set} /><Picture label="Fourth picture (front or detail)" p={p} side="d" set={set} /></div>
+              <small className="muted">Shoppers see all the pictures in the product window. Use 3 or 4 angles: back, angled, side and front.</small>
               <Field label="Colour behind the picture" type="color" value={p.bg} onChange={(e) => set({ bg: e.target.value })} hint="Shows around pictures that have a see-through background." />
               {p.builtin && !p.a && p.art && <small className="muted">This product also has a live 3D view. Uploading your own main picture replaces it.</small>}
             </Card>
@@ -115,7 +116,7 @@ function ProductForm({ start, id, collections }) {
 
 function Picture({ label, p, side, set }) {
   const input = useRef(null), [busy, act] = useAction(), [over, setOver] = useState(false);
-  const src = side === 'b' && p.a && !p.b ? null : picture(p, side);
+  const src = side !== 'a' && p.a && !p[side] ? null : picture(p, side);
   const take = async (file) => { if (!file) return; const url = await act(() => upload(file), 'Picture added. Remember to save.'); if (url) set({ [side]: url }); };
   return (
     <div className="pic" data-over={over || undefined} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files[0]); }}>

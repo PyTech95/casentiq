@@ -2,11 +2,12 @@ import { useRef } from 'react';
 import { motion } from 'motion/react';
 import { useShop } from '../lib/shop.jsx';
 import { shot } from '../data/products.js';
+import { amount } from '../lib/money.js';
 import { Heart, Plus } from './Icons.jsx';
 
 export const Price = ({ p, className = '' }) => {
   const { price, currency } = useShop();
-  const was = p.compare?.[currency] > p.prices[currency];
+  const was = p.compare?.[currency] > amount(p.prices, currency);
   return <span className={`price ${className}`}>{was && <s>{price(p.compare)}</s>}{price(p.prices)}</span>;
 };
 const kind = { case: 'Magnetic case', wallet: 'Magnetic wallet', glass: 'Screen protector', other: 'Accessory' };

@@ -4,10 +4,13 @@ export const currencies = {
   USD: { symbol: '$', label: 'US dollar', locale: 'en-US' },
   GBP: { symbol: '£', label: 'British pound', locale: 'en-GB' },
   EUR: { symbol: '€', label: 'Euro', locale: 'en-IE' },
+  AUD: { symbol: 'A$', label: 'Australian dollar', locale: 'en-AU' },
   INR: { symbol: '₹', label: 'Indian rupee', locale: 'en-IN' },
 };
 
-export const amount = (prices, code) => prices?.[code] ?? 0;
+// A product saved before a currency was added still gets a sensible price in it
+const fallback = { AUD: (p) => (p?.USD != null ? Math.round(p.USD * 1.6) : undefined) };
+export const amount = (prices, code) => prices?.[code] ?? fallback[code]?.(prices) ?? 0;
 
 export const format = (value, code) =>
   new Intl.NumberFormat(currencies[code].locale, {

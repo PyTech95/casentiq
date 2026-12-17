@@ -71,7 +71,7 @@ function PickTile({ n }) {
 function StudioTile() {
   return (
     <motion.a href="#studio" className="tile" layout="position" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <span className="tile-text"><strong>Put your name on it</strong><span>Pick a print, a frame colour and a word. Watch it wrap around the case in 3D.</span><em className="btn light">Start designing</em></span>
+      <span className="tile-text"><strong>Put your name or photo on it</strong><span>Pick a print and add a name, or upload your own photo or design. See it on the case in 3D.</span><em className="btn light">Start designing</em></span>
       <img src={shot('quilt', 'b')} alt="" loading="lazy" />
     </motion.a>
   );

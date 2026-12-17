@@ -9,6 +9,7 @@ import Studio from './components/Studio.jsx';
 import Accessories from './components/Accessories.jsx';
 import PrintWall from './components/PrintWall.jsx';
 import Footer from './components/Footer.jsx';
+import Perks from './components/Perks.jsx';
 import Overlays from './components/Overlays.jsx';
 
 export default function App() {
@@ -19,6 +20,7 @@ export default function App() {
         <Header />
         <main>
           <Hero />
+          <Perks />
           <ShopGrid />
           <Holiday />
           <Inside />

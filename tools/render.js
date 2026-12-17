@@ -1,0 +1,25 @@
+// Dev tool: renders extra angles of the printed cases with the same 3D model the site uses.
+// Open /tools/render.html?id=daisy&pose=side in the dev server; window.result holds a PNG data URL.
+import '@fontsource-variable/urbanist';
+import '@fontsource-variable/manrope';
+import { Stage } from '../src/three/stage.js';
+import { art, base } from '../src/data/products.js';
+
+const POSES = {
+  side: { rest: [0.04, -1.28, 0.02], fit: 19.2, explode: 0 },
+  front: { rest: [0.06, Math.PI + 0.3, -0.03], fit: 19.6, explode: 0 },
+  detail: { rest: [0.22, -0.55, 0.08], fit: 10.5, shift: [-1.7, -5.2], explode: 0 },
+  layers: { rest: [0.1, -0.9, 0.05], fit: 21, explode: 0.55 },
+};
+const q = new URLSearchParams(location.search), p = base[q.get('id')], pose = POSES[q.get('pose')];
+const canvas = document.getElementById('c');
+const s = new Stage(canvas, { pose: pose.rest, fit: pose.fit, drag: false, sway: 0, shift: pose.shift ?? [0, 0] });
+s.renderer.setPixelRatio(1);
+s.resize();
+await s.load();
+await s.dress({ src: art(p.art), frame: p.frame, body: p.body, screen: p.hue });
+s.setExplode(pose.explode);
+s.pose(0, 1);
+s.tilt.rotation.set(pose.rest[0], 0, pose.rest[2]); s.pivot.rotation.y = pose.rest[1]; s.tilt.position.y = 0;
+s.render();
+window.result = canvas.toDataURL('image/png');

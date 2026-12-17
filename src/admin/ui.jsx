@@ -2,11 +2,11 @@ import { createContext, useCallback, useContext, useEffect, useId, useRef, useSt
 import { api } from './api.js';
 
 const shots = import.meta.glob('../assets/shots/*_{a,b}.webp', { eager: true, import: 'default' });
-export const picture = (p, v = 'a') => (v === 'b' ? p.b : p.a) || (p.builtin ? shots[`../assets/shots/${p.id}_${v}.webp`] : null);
-export const itemPicture = (i) => (i.custom?.id && shots[`../assets/shots/${i.custom.id}_a.webp`]) || i.image_a || (i.builtin ? shots[`../assets/shots/${i.product_id}_a.webp`] : null);
+export const picture = (p, v = 'a') => p[v] || (p.builtin ? shots[`../assets/shots/${p.id}_${v}.webp`] : null);
+export const itemPicture = (i) => i.custom?.preview || (i.custom?.id && shots[`../assets/shots/${i.custom.id}_a.webp`]) || i.image_a || (i.builtin ? shots[`../assets/shots/${i.product_id}_a.webp`] : null);
 
-export const CURRENCIES = { USD: ['$', 'US dollar'], GBP: ['£', 'British pound'], EUR: ['€', 'Euro'], INR: ['₹', 'Indian rupee'] };
-export const money = (cents, code) => new Intl.NumberFormat(code === 'INR' ? 'en-IN' : 'en-GB', { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol', minimumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100);
+export const CURRENCIES = { USD: ['$', 'US dollar'], GBP: ['£', 'British pound'], EUR: ['€', 'Euro'], AUD: ['A$', 'Australian dollar'], INR: ['₹', 'Indian rupee'] };
+export const money = (cents, code) => new Intl.NumberFormat(code === 'INR' ? 'en-IN' : 'en-GB', { style: 'currency', currency: code, currencyDisplay: code === 'AUD' ? 'symbol' : 'narrowSymbol', minimumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100);
 export const when = (iso, long) => {
   if (!iso) return '';
   const d = new Date(iso), days = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(iso).setHours(0, 0, 0, 0)) / 864e5), t = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });

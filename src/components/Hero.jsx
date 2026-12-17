@@ -12,7 +12,7 @@ const onSale = Object.keys(wanted).filter((id) => byId[id]);
 const line = (onSale.length ? onSale : Object.keys(wanted)).map((id) => ({ ...base[id], ...byId[id], art: id }));
 const words = line.map((p) => wanted[p.id]);
 const cases = products.filter((p) => p.kind === 'case');
-const look = (p) => ({ src: art(p.art), frame: p.frame, body: p.body, screen: p.bg });
+const look = (p) => ({ src: art(p.art), frame: p.frame, body: p.body, screen: p.hue ?? p.bg });
 
 export default function Hero() {
   const { price, add, setSheet, goShop } = useShop();

@@ -6,7 +6,7 @@ import { send } from '../lib/api.js';
 import { online, store } from '../data/products.js';
 import { Close } from './Icons.jsx';
 
-function Panel({ title, children }) {
+export function Panel({ title, children }) {
   const { setPanel } = useShop();
   const close = () => setPanel(null);
   const ref = useDialog(true, close);

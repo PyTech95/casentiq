@@ -1,7 +1,8 @@
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, statSync, writeFileSync } from 'node:fs';
-import { randomBytes } from 'node:crypto';
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { extname, join, normalize } from 'node:path';
+import { checkAddress } from './address.mjs';
 import { CURRENCIES, UPLOADS, all, get, meta, now, run, setSetting, settingKeys, settings, tx } from './db.mjs';
 import { checkPassword, cookie, currentUser, dummy, hashPassword, readToken, setupOk, sha, startSession } from './auth.mjs';
 
@@ -22,6 +23,7 @@ const int = (v, min, max, label) => { const n = Number(v); if (!Number.isInteger
 const link = (v) => { const s = str(v, 400, 'Tracking link'); if (s && !/^https?:\/\//i.test(s)) throw new Bad('Tracking link must start with https://'); return s; };
 const cents = (n) => Math.round(n * 100);
 const money = (v, label) => { const n = Number(v); if (v === '' || v == null || !Number.isFinite(n) || n < 0 || n > 1e7) throw new Bad(`${label} must be a number, 0 or more`); return Math.round(n * 100) / 100; };
+const priceOf = (prices, c) => prices?.[c] ?? (c === 'AUD' && prices?.USD != null ? Math.round(prices.USD * 1.6) : 0);
 const priceSet = (o, label) => Object.fromEntries(CURRENCIES.map((c) => [c, money(o?.[c], `${label} in ${c}`)]));
 const colour = (v, d) => (/^#[0-9a-f]{6}$/i.test(v ?? '') ? v : d);
 const slug = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'product';
@@ -42,17 +44,19 @@ const body = (req, max) => new Promise((ok, no) => {
 });
 
 /* ---------- shapes ---------- */
-const product = (p) => ({ id: p.id, name: p.name, kind: p.kind, set: p.collection, blurb: p.description, prices: JSON.parse(p.prices), compare: JSON.parse(p.compare), bg: p.bg, frame: p.frame, body: p.body, art: p.art, clear: !!p.clear, builtin: !!p.builtin, a: p.image_a, b: p.image_b, soldOut: !!p.track && p.stock < 1 });
+const product = (p) => ({ id: p.id, name: p.name, kind: p.kind, set: p.collection, blurb: p.description, prices: JSON.parse(p.prices), compare: JSON.parse(p.compare), bg: p.bg, frame: p.frame, body: p.body, art: p.art, clear: !!p.clear, builtin: !!p.builtin, a: p.image_a, b: p.image_b, c: p.image_c, d: p.image_d, soldOut: !!p.track && p.stock < 1 });
 const adminProduct = (p) => ({ ...product(p), status: p.status, sku: p.sku, track: !!p.track, stock: p.stock, updated: p.updated });
 const orderRow = (o) => ({ ...o, address: JSON.parse(o.address), cancelled: !!o.cancelled, test: !!o.test });
 const log = (id, who, text) => run('INSERT INTO events(order_id,at,who,text) VALUES(?,?,?,?)', id, now(), who, text);
 
+const payOnline = (s) => !!(s.methods.online && s.razorpay.keyId && s.razorpay.keySecret);
+const upload = (v) => { const u = typeof v === 'string' ? v : ''; if (u && !/^\/uploads\/c-[\w-]+\.(webp|jpg|png)$/.test(u)) throw new Bad('Your picture could not be used. Please upload it again.'); return u || null; };
 const publicStore = () => {
   const s = settings();
   return {
     products: all("SELECT * FROM products WHERE status='active' ORDER BY position, created").map(product),
     collections: all('SELECT name FROM collections ORDER BY position,id').map((c) => c.name),
-    settings: { storeName: s.storeName, email: s.email, phone: s.phone, whatsapp: s.whatsapp, checkout: s.checkout, methods: s.methods, shipping: s.shipping, customPrice: s.customPrice, deliveryText: s.deliveryText, returnsText: s.returnsText, notice: s.notice },
+    settings: { storeName: s.storeName, email: s.email, phone: s.phone, whatsapp: s.whatsapp, checkout: s.checkout, methods: { ...s.methods, online: payOnline(s) }, shipping: s.shipping, customPrice: s.customPrice, multibuy: s.multibuy, returnDays: s.returnDays, deliveryText: s.deliveryText, returnsText: s.returnsText, notice: s.notice },
   };
 };
 
@@ -64,28 +68,34 @@ function quote(b) {
   const lines = b.items.map((i) => {
     const qty = int(i.qty, 1, 50, 'Quantity'), variant = str(i.note, 80, 'Phone model');
     if (String(i.id).startsWith('custom-')) {
-      const c = i.custom ?? {}, base = get('SELECT * FROM products WHERE id=?', String(c.print));
-      if (!base) throw new Bad('That custom print is no longer available');
-      return { id: 'custom', name: str(i.name, 90, 'Item name', true), variant, qty, bg: base.bg, price: cents(s.customPrice[currency]), custom: JSON.stringify({ id: base.id, print: base.name, word: str(c.word, 10, 'Word'), lettering: str(c.lettering, 20, 'Lettering'), direction: str(c.way, 20, 'Direction'), ink: colour(c.ink, ''), frame: colour(c.frame, '') }) };
+      const c = i.custom ?? {}, photo = upload(c.photo), preview = upload(c.preview);
+      const base = c.print ? get('SELECT * FROM products WHERE id=?', String(c.print)) : null;
+      if (!base && !photo) throw new Bad('That custom design is no longer available. Please make it again.');
+      const mode = photo ? (c.mode === 'design' ? 'Own artwork' : 'Own photo') : 'Name on a print';
+      return { id: 'custom', name: str(i.name, 90, 'Item name', true), variant, qty, bg: base?.bg ?? colour(c.bg, '#eeeae4'), price: cents(priceOf(s.customPrice, currency)), custom: JSON.stringify({ id: base?.id ?? null, mode, print: base?.name ?? '', photo, preview, word: str(c.word, 14, 'Word'), lettering: str(c.lettering, 20, 'Lettering'), direction: str(c.way, 20, 'Direction'), ink: colour(c.ink, ''), frame: colour(c.frame, ''), background: colour(c.bg, '') }) };
     }
     const p = get("SELECT * FROM products WHERE id=? AND status='active'", String(i.id));
     if (!p) throw new Bad(`${str(i.name, 90, 'Item') || 'An item'} is no longer for sale. Please remove it from your bag.`);
-    return { id: p.id, name: p.name, variant, qty, bg: p.bg, price: cents(JSON.parse(p.prices)[currency]), track: p.track, stock: p.stock };
+    return { id: p.id, name: p.name, variant, qty, bg: p.bg, price: cents(priceOf(JSON.parse(p.prices), currency)), track: p.track, stock: p.stock };
   });
   const want = {};
   for (const l of lines) if (l.track) { want[l.id] = (want[l.id] ?? 0) + l.qty; if (want[l.id] > l.stock) throw new Bad(l.stock > 0 ? `Only ${l.stock} left of ${l.name}` : `${l.name} has just sold out`); }
   const subtotal = lines.reduce((n, l) => n + l.price * l.qty, 0);
-  let discount = 0, code = null;
+  // a code and the multi-buy saving do not add up: the bigger one is used
+  const count = lines.reduce((n, l) => n + l.qty, 0);
+  const tier = (s.multibuy ?? []).filter((t) => count >= t.qty).sort((a, b) => b.percent - a.percent)[0];
+  let discount = tier ? Math.round((subtotal * tier.percent) / 100) : 0, code = null, offer = tier ? `Buy ${tier.qty}+, save ${tier.percent}%` : null;
   if (b.discount) {
     const d = get('SELECT * FROM discounts WHERE code=?', str(b.discount, 40, 'Discount code'));
     if (!d || !d.active || (d.ends && d.ends < now().slice(0, 10)) || (d.max_uses && d.uses >= d.max_uses)) throw new Bad('That discount code is not valid');
-    code = d.code; discount = Math.round((subtotal * d.percent) / 100);
+    const off = Math.round((subtotal * d.percent) / 100);
+    if (off >= discount) { discount = off; code = d.code; offer = null; }
   }
-  const rule = s.shipping[currency]; let shipping = null;
+  const rule = s.shipping[currency] ?? {}; let shipping = null;
   if (rule.rate != null) shipping = rule.freeOver != null && subtotal - discount >= cents(rule.freeOver) ? 0 : cents(rule.rate);
-  return { currency, lines, subtotal, discount, code, shipping, total: subtotal - discount + (shipping ?? 0), mode: s.checkout, methods: s.methods };
+  return { currency, lines, count, subtotal, discount, code, offer, shipping, total: subtotal - discount + (shipping ?? 0), mode: s.checkout, methods: { ...s.methods, online: payOnline(s) }, s };
 }
-const publicQuote = ({ currency, subtotal, discount, code, shipping, total }) => ({ currency, subtotal, discount, code, shipping, total });
+const publicQuote = ({ currency, subtotal, discount, code, offer, shipping, total }) => ({ currency, subtotal, discount, code, offer, shipping, total });
 
 /* ---------- routes ---------- */
 const routes = [];
@@ -93,28 +103,60 @@ const on = (method, path, fn, need) => routes.push({ method, rx: new RegExp(`^${
 
 on('GET', '/api/store', () => publicStore());
 on('POST', '/api/quote', (r) => { limit(r, 'quote', 120, 10); return publicQuote(quote(r.json)); });
-on('POST', '/api/checkout', (r) => {
+/* Razorpay: the order is made on their side first, and only a signed reply marks it paid */
+const rzp = async (s, path, data) => {
+  const r = await fetch(`https://api.razorpay.com/v1/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Basic ${Buffer.from(`${s.razorpay.keyId}:${s.razorpay.keySecret}`).toString('base64')}` }, body: JSON.stringify(data), signal: AbortSignal.timeout(15000) }).catch(() => null);
+  const out = r && (await r.json().catch(() => null));
+  if (!r?.ok || !out?.id) { console.error(now(), 'razorpay', r?.status, JSON.stringify(out?.error ?? out)); throw new Bad('Online payment is not available right now. Please pick another way to pay.', 502); }
+  return out;
+};
+on('POST', '/api/checkout', async (r) => {
   limit(r, 'checkout', 12, 30);
   const b = r.json; if (b.website) return { number: 'CQ0000' }; // hidden field: only bots fill it
-  const c = b.customer ?? {}, a = b.address ?? {};
+  const c = b.customer ?? {};
   const name = str(c.name, 100, 'Name', true), mail = email(c.email), phone = str(c.phone, 30, 'Phone', true);
-  const address = { line1: str(a.line1, 160, 'Address', true), line2: str(a.line2, 160, 'Address line 2'), city: str(a.city, 80, 'City', true), region: str(a.region, 80, 'State or region'), postcode: str(a.postcode, 20, 'Postcode', true), country: str(a.country, 60, 'Country', true) };
+  if ((phone.match(/\d/g) ?? []).length < 7 || !/^[+\d\s()-]+$/.test(phone)) throw new Bad('That phone number does not look right');
+  const address = checkAddress(b.address ?? {}, (v, max, label, need) => str(v, max, label, need), Bad);
+  const method = oneOf(b.method, ['cod', 'link', 'online'], 'Payment method');
+  if (method === 'cod' && address.countryCode !== 'IN') throw new Bad('Cash on delivery is only for orders delivered in India. Please pick another way to pay.');
+  let pay = null;
+  if (method === 'online') {
+    const q = quote(b);
+    if (!q.methods.online) throw new Bad('Please pick another payment method');
+    pay = await rzp(q.s, 'orders', { amount: q.total, currency: q.currency, receipt: `cq-${Date.now().toString(36)}`, notes: { email: mail } });
+  }
   return tx(() => {
     const q = quote(b);
     if (q.mode === 'off') throw new Bad('Orders are closed right now');
-    if (!q.methods[oneOf(b.method, ['cod', 'link'], 'Payment method')]) throw new Bad('Please pick another payment method');
+    if (!q.methods[method]) throw new Bad('Please pick another payment method');
+    if (pay && pay.amount !== q.total) throw new Bad('Prices changed while you were checking out. Please try again.', 409);
     run('INSERT INTO customers(email,name,phone,created) VALUES(?,?,?,?) ON CONFLICT(email) DO UPDATE SET name=excluded.name, phone=excluded.phone', mail, name, phone, now());
     const cid = get('SELECT id FROM customers WHERE email=?', mail).id;
     const number = `CQ${1001 + (get('SELECT MAX(id) m FROM orders').m ?? 0)}`;
-    const { lastInsertRowid: id } = run('INSERT INTO orders(number,created,currency,subtotal,discount,discount_code,shipping,total,customer_id,name,email,phone,address,note,method,test) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', number, now(), q.currency, q.subtotal, q.discount, q.code, q.shipping, q.total, cid, name, mail, phone, JSON.stringify(address), str(b.note, 500, 'Note'), b.method, q.mode === 'test' ? 1 : 0);
+    const { lastInsertRowid: id } = run('INSERT INTO orders(number,created,currency,subtotal,discount,discount_code,shipping,total,customer_id,name,email,phone,address,note,method,test,pay_ref) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', number, now(), q.currency, q.subtotal, q.discount, q.code ?? q.offer, q.shipping, q.total, cid, name, mail, phone, JSON.stringify(address), str(b.note, 500, 'Note'), method, q.mode === 'test' ? 1 : 0, pay?.id ?? null);
     for (const l of q.lines) {
       run('INSERT INTO order_items(order_id,product_id,name,variant,bg,price,qty,custom) VALUES(?,?,?,?,?,?,?,?)', id, l.id, l.name, l.variant, l.bg, l.price, l.qty, l.custom ?? null);
       if (l.track && q.mode === 'live') run('UPDATE products SET stock=stock-? WHERE id=?', l.qty, l.id);
     }
     if (q.code) run('UPDATE discounts SET uses=uses+1 WHERE code=?', q.code);
-    log(id, 'Website', q.mode === 'test' ? 'Test order placed' : 'Order placed');
-    return { number, test: q.mode === 'test', ...publicQuote(q) };
+    log(id, 'Website', `${q.mode === 'test' ? 'Test order placed' : 'Order placed'}${pay ? ', waiting for online payment' : ''}`);
+    return { number, test: q.mode === 'test', ...publicQuote(q), pay: pay && { key: q.s.razorpay.keyId, order: pay.id, amount: pay.amount, currency: pay.currency, name: q.s.storeName, prefill: { name, email: mail, contact: phone } } };
   });
+});
+on('POST', '/api/pay/verify', (r) => {
+  limit(r, 'verify', 30, 15);
+  const s = settings(), b = r.json;
+  const o = get('SELECT * FROM orders WHERE number=? AND pay_ref=?', str(b.number, 20, 'Order number', true), str(b.razorpay_order_id, 60, 'Payment', true));
+  if (!o) throw new Bad('That payment does not match an order', 404);
+  const want = createHmac('sha256', s.razorpay.keySecret).update(`${o.pay_ref}|${str(b.razorpay_payment_id, 60, 'Payment', true)}`).digest();
+  const got = Buffer.from(str(b.razorpay_signature, 200, 'Signature', true), 'hex');
+  if (got.length !== want.length || !timingSafeEqual(got, want)) throw new Bad('That payment could not be confirmed', 400);
+  if (o.payment !== 'paid') { run("UPDATE orders SET payment='paid', pay_id=? WHERE id=?", b.razorpay_payment_id, o.id); log(o.id, 'Razorpay', `Paid online, payment ${b.razorpay_payment_id}`); }
+  return { ok: true };
+});
+on('POST', '/api/custom-upload', (r) => {
+  limit(r, 'custom-upload', 20, 30);
+  return { url: saveImage(r.raw, 'c-') };
 });
 on('POST', '/api/track', (r) => {
   limit(r, 'track', 20, 15);
@@ -187,19 +229,19 @@ const productFields = (b) => {
   const compare = Object.fromEntries(CURRENCIES.filter((c) => b.compare?.[c] !== '' && b.compare?.[c] != null).map((c) => [c, money(b.compare[c], `Old price in ${c}`)]));
   const set = str(b.set, 60, 'Collection'); if (set && !get('SELECT 1 FROM collections WHERE name=?', set)) throw new Bad('That collection does not exist');
   const img = (v) => { const s = str(v, 120, 'Picture'); if (s && !/^\/uploads\/[\w-]+\.(webp|jpg|png)$/.test(s)) throw new Bad('That picture could not be used. Upload it again.'); return s || null; };
-  return [str(b.name, 90, 'Title', true), oneOf(b.kind, ['case', 'wallet', 'glass', 'other'], 'Type'), set, str(b.blurb, 3000, 'Description'), oneOf(b.status, ['active', 'draft'], 'Status'), JSON.stringify(priceSet(b.prices, 'Price')), JSON.stringify(compare), str(b.sku, 40, 'SKU'), b.track ? 1 : 0, int(b.stock || 0, 0, 1e6, 'Stock'), colour(b.bg, '#d3def9'), img(b.a), img(b.b), now()];
+  return [str(b.name, 90, 'Title', true), oneOf(b.kind, ['case', 'wallet', 'glass', 'other'], 'Type'), set, str(b.blurb, 3000, 'Description'), oneOf(b.status, ['active', 'draft'], 'Status'), JSON.stringify(priceSet(b.prices, 'Price')), JSON.stringify(compare), str(b.sku, 40, 'SKU'), b.track ? 1 : 0, int(b.stock || 0, 0, 1e6, 'Stock'), colour(b.bg, '#d3def9'), img(b.a), img(b.b), img(b.c), img(b.d), now()];
 };
 on('POST', `${A}/products`, (r) => {
   const f = productFields(r.json); if (f[4] === 'active' && !f[11]) throw new Bad('Add a main picture before you publish this product');
   let id = slug(f[0]); while (get('SELECT 1 FROM products WHERE id=?', id)) id = `${slug(f[0]).slice(0, 42)}-${randomBytes(2).toString('hex')}`;
   const first = (get('SELECT MIN(position) m FROM products').m ?? 0) - 1;
-  run('INSERT INTO products(name,kind,collection,description,status,prices,compare,sku,track,stock,bg,image_a,image_b,updated,id,position,created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', ...f, id, first, now());
+  run('INSERT INTO products(name,kind,collection,description,status,prices,compare,sku,track,stock,bg,image_a,image_b,image_c,image_d,updated,id,position,created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', ...f, id, first, now());
   return { product: adminProduct(get('SELECT * FROM products WHERE id=?', id)) };
 }, 'staff');
 on('PUT', `${A}/products/:id`, (r) => {
   const p = get('SELECT * FROM products WHERE id=?', r.params.id); if (!p) throw new Bad('Not found', 404);
   const f = productFields(r.json); if (f[4] === 'active' && !f[11] && !p.builtin) throw new Bad('Add a main picture before you publish this product');
-  run('UPDATE products SET name=?,kind=?,collection=?,description=?,status=?,prices=?,compare=?,sku=?,track=?,stock=?,bg=?,image_a=?,image_b=?,updated=? WHERE id=?', ...f, p.id);
+  run('UPDATE products SET name=?,kind=?,collection=?,description=?,status=?,prices=?,compare=?,sku=?,track=?,stock=?,bg=?,image_a=?,image_b=?,image_c=?,image_d=?,updated=? WHERE id=?', ...f, p.id);
   return { product: adminProduct(get('SELECT * FROM products WHERE id=?', p.id)) };
 }, 'staff');
 on('PATCH', `${A}/products`, (r) => {
@@ -218,13 +260,14 @@ on('PATCH', `${A}/products`, (r) => {
 }, 'staff');
 on('DELETE', `${A}/products/:id`, (r) => { changes(run('DELETE FROM products WHERE id=?', r.params.id)); return { ok: true }; }, 'staff');
 on('POST', `${A}/products/order`, (r) => tx(() => { (r.json.ids ?? []).slice(0, 2000).forEach((id, i) => run('UPDATE products SET position=? WHERE id=?', i, String(id))); return { ok: true }; }), 'staff');
-on('POST', `${A}/upload`, (r) => {
-  const d = r.raw, kind = d.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])) ? 'jpg' : d.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')) ? 'png' : d.subarray(0, 4).toString('latin1') === 'RIFF' && d.subarray(8, 12).toString('latin1') === 'WEBP' ? 'webp' : null;
+const saveImage = (d, prefix = '') => {
+  const kind = d.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])) ? 'jpg' : d.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')) ? 'png' : d.subarray(0, 4).toString('latin1') === 'RIFF' && d.subarray(8, 12).toString('latin1') === 'WEBP' ? 'webp' : null;
   if (!kind) throw new Bad('Use a JPG, PNG or WebP picture');
-  const file = `${Date.now().toString(36)}-${randomBytes(6).toString('hex')}.${kind}`;
+  const file = `${prefix}${Date.now().toString(36)}-${randomBytes(6).toString('hex')}.${kind}`;
   writeFileSync(join(UPLOADS, file), d, { mode: 0o644 });
-  return { url: `/uploads/${file}` };
-}, 'staff');
+  return `/uploads/${file}`;
+};
+on('POST', `${A}/upload`, (r) => ({ url: saveImage(r.raw) }), 'staff');
 on('POST', `${A}/collections`, (r) => { const n = str(r.json.name, 60, 'Collection name', true); if (n === 'All' || get('SELECT 1 FROM collections WHERE name=?', n)) throw new Bad('That collection already exists'); run('INSERT INTO collections(name,position) VALUES(?,?)', n, (get('SELECT MAX(position) m FROM collections').m ?? 0) + 1); return { ok: true }; }, 'staff');
 on('PUT', `${A}/collections/:id`, (r) => tx(() => {
   const c = get('SELECT * FROM collections WHERE id=?', r.params.id); if (!c) throw new Bad('Not found', 404);
@@ -297,12 +340,15 @@ on('POST', `${A}/discounts`, (r) => {
 }, 'staff');
 on('PATCH', `${A}/discounts/:code`, (r) => { changes(run('UPDATE discounts SET active=? WHERE code=?', r.json.active ? 1 : 0, r.params.code)); return { ok: true }; }, 'staff');
 on('DELETE', `${A}/discounts/:code`, (r) => { changes(run('DELETE FROM discounts WHERE code=?', r.params.code)); return { ok: true }; }, 'staff');
-on('GET', `${A}/settings`, () => ({ settings: settings(), tests: get('SELECT COUNT(*) n FROM orders WHERE test=1').n }), 'staff');
+on('GET', `${A}/settings`, () => ({ settings: (({ razorpay, ...s }) => ({ ...s, razorpay: { keyId: razorpay.keyId, keySecret: '', saved: !!razorpay.keySecret } }))(settings()), tests: get('SELECT COUNT(*) n FROM orders WHERE test=1').n }), 'staff');
 on('PUT', `${A}/settings`, (r) => {
   const b = r.json, out = {};
   for (const k of settingKeys) if (k in b) {
     if (k === 'checkout') out[k] = oneOf(b[k], ['test', 'live', 'off'], 'Checkout');
-    else if (k === 'methods') { out[k] = { cod: !!b[k].cod, link: !!b[k].link }; if (!out[k].cod && !out[k].link) throw new Bad('Keep at least one payment method on'); }
+    else if (k === 'methods') { out[k] = { cod: !!b[k].cod, link: !!b[k].link, online: !!b[k].online }; if (!out[k].cod && !out[k].link && !out[k].online) throw new Bad('Keep at least one payment method on'); }
+    else if (k === 'multibuy') { if (!Array.isArray(b[k]) || b[k].length > 4) throw new Bad('Use up to 4 multi-buy steps'); out[k] = b[k].map((t) => ({ qty: int(t.qty, 2, 50, 'Multi-buy quantity'), percent: int(t.percent, 1, 90, 'Multi-buy percent') })).sort((x, y) => x.qty - y.qty); }
+    else if (k === 'returnDays') out[k] = int(b[k], 0, 90, 'Return days');
+    else if (k === 'razorpay') { const keyId = str(b[k].keyId, 60, 'Razorpay key ID'); if (keyId && !/^rzp_(test|live)_[A-Za-z0-9]+$/.test(keyId)) throw new Bad('The Razorpay key ID starts with rzp_live_ or rzp_test_'); out[k] = { keyId, keySecret: str(b[k].keySecret, 80, 'Razorpay key secret') || settings().razorpay.keySecret }; }
     else if (k === 'shipping') out[k] = Object.fromEntries(CURRENCIES.map((c) => { const v = b[k]?.[c] ?? {}, n = (x, l) => (x === '' || x == null ? null : money(x, l)); return [c, { rate: n(v.rate, `Delivery charge in ${c}`), freeOver: n(v.freeOver, `Free delivery amount in ${c}`) }]; }));
     else if (k === 'customPrice') out[k] = priceSet(b[k], 'Custom case price');
     else if (k === 'lowStock') out[k] = int(b[k], 0, 10000, 'Low stock level');
@@ -310,7 +356,7 @@ on('PUT', `${A}/settings`, (r) => {
     else out[k] = str(b[k], k.endsWith('Text') ? 6000 : 200, k, k === 'storeName');
   }
   tx(() => { for (const k in out) setSetting(k, out[k]); });
-  return { settings: settings() };
+  return { settings: (({ razorpay, ...s }) => ({ ...s, razorpay: { keyId: razorpay.keyId, keySecret: '', saved: !!razorpay.keySecret } }))(settings()) };
 }, 'owner');
 on('GET', `${A}/staff`, () => ({ staff: all('SELECT id,name,login,role,created,last_login FROM users ORDER BY id') }), 'owner');
 on('POST', `${A}/staff`, (r) => { const b = r.json, login = loginName(b.login); if (get('SELECT 1 FROM users WHERE login=?', login)) throw new Bad('That login ID is taken'); run("INSERT INTO users(name,login,pass,role,created) VALUES(?,?,?,'staff',?)", str(b.name, 80, 'Name', true), login, newPassword(b.password), now()); return { ok: true }; }, 'owner');
@@ -352,8 +398,8 @@ createServer(async (req, res) => {
     }
     if (hit.r.need) { req.user = currentUser(req); if (!req.user) throw new Bad('Please sign in', 401); if (hit.r.need === 'owner' && req.user.role !== 'owner') throw new Bad('Only the owner can do this', 403); }
     if (req.method !== 'GET') {
-      const upload = path === `${A}/upload`; req.raw = await body(req, upload ? 8e6 : 2e5);
-      if (!upload) { try { req.json = req.raw.length ? JSON.parse(req.raw) : {}; } catch { throw new Bad('That request could not be read'); } if (!req.json || typeof req.json !== 'object') throw new Bad('That request could not be read'); }
+      const file = path === `${A}/upload` || path === '/api/custom-upload'; req.raw = await body(req, file ? 8e6 : 2e5);
+      if (!file) { try { req.json = req.raw.length ? JSON.parse(req.raw) : {}; } catch { throw new Bad('That request could not be read'); } if (!req.json || typeof req.json !== 'object') throw new Bad('That request could not be read'); }
     }
     const out = await hit.r.fn(req);
     if (out !== undefined) send(200, out);
