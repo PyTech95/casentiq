@@ -24,8 +24,9 @@ export default function Overlays() {
       <AnimatePresence>{panel === 'checkout' && <Checkout key="checkout" />}</AnimatePresence>
       <AnimatePresence>{panel === 'contact' && <Contact key="contact" />}</AnimatePresence>
       <AnimatePresence>{panel === 'track' && <Track key="track" />}</AnimatePresence>
-      <AnimatePresence>{topics[panel] && <Info key={panel} which={panel} />}</AnimatePresence>
       <AnimatePresence>{sheet && byId[sheet] && <ProductSheet key="sheet" p={byId[sheet]} />}</AnimatePresence>
+      {/* pages opened from the product window sit on top of it */}
+      <AnimatePresence>{topics[panel] && <Info key={panel} which={panel} />}</AnimatePresence>
       <AnimatePresence>{toast && <motion.div key={toast} className="toast" role="status" initial={{ y: 60, opacity: 0, x: '-50%' }} animate={{ y: 0, opacity: 1, x: '-50%' }} exit={{ y: 30, opacity: 0, x: '-50%' }} transition={{ type: 'spring', stiffness: 420, damping: 30 }}>{toast}</motion.div>}</AnimatePresence>
       {flight && <Flight key={flight.n} f={flight} />}
     </>
