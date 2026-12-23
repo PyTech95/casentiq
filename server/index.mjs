@@ -4,7 +4,7 @@ import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { extname, join, normalize } from 'node:path';
 import { checkAddress } from './address.mjs';
 import { CURRENCIES, UPLOADS, all, get, meta, now, run, setSetting, settingKeys, settings, tx } from './db.mjs';
-import { checkPassword, cookie, currentUser, dummy, hashPassword, readToken, setupOk, sha, startSession } from './auth.mjs';
+import { checkPassword, cookie, currentUser, dummy, hashPassword, makeSetup, readToken, setupOk, sha, startSession } from './auth.mjs';
 
 const PORT = +(process.env.PORT || 4310), HOST = process.env.HOST || '127.0.0.1';
 const PROXIED = process.env.BEHIND_PROXY === '1', STATIC = process.env.SERVE_STATIC;
@@ -407,4 +407,8 @@ createServer(async (req, res) => {
     if (!(e instanceof Bad)) console.error(new Date().toISOString(), req.method, path, e);
     send(e instanceof Bad ? e.status : 500, { error: e instanceof Bad ? e.message : 'Something went wrong on the server. Please try again.' });
   }
-}).listen(PORT, HOST, () => console.log(`Casentiq store API on http://${HOST}:${PORT}`));
+}).listen(PORT, HOST, () => {
+  console.log(`Casentiq store API on http://${HOST}:${PORT}`);
+  // Hosts without a shell (such as a Render demo) print the owner's setup link in the log instead of `npm run admin:link`
+  if (process.env.PRINT_SETUP_LINK === '1' && !get("SELECT 1 FROM users WHERE role='owner'")) console.log(`Owner setup link (works once, 72 hours): ${process.env.SITE_URL || ''}/admin#setup-${makeSetup(72)}`);
+});
