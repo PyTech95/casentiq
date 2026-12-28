@@ -14,6 +14,9 @@ const calm = (p) => ({ ...p, hue: p.bg, bg: tone(p.bg) });
 const shots = import.meta.glob('../assets/shots/*.webp', { eager: true, import: 'default' });
 const arts = import.meta.glob('../assets/art/*.webp', { eager: true, import: 'default' });
 const thumbs = import.meta.glob('../assets/thumb/*.webp', { eager: true, import: 'default' });
+const styled = import.meta.glob('../assets/styles/*.webp', { eager: true, import: 'default' });
+/** A print shown in one case style (classic, slim, tough, luxe), or null when there is no such picture */
+export const styleShot = (id, style) => styled[`../assets/styles/${id}_${style}.webp`] ?? null;
 
 /** Artwork and colours of the launch designs. Sections that show off a print use these even if it is not for sale. */
 export const base = Object.fromEntries(seed.products.map((p) => [p.id, calm(p)]));
@@ -24,7 +27,7 @@ export let products = seed.products.map(calm);
 export let byId = base;
 export let printed = products.filter((p) => p.art);
 export let filters = ['All', ...seed.collections];
-export let store = { checkout: 'test', methods: { cod: true, link: true, online: false }, shipping: { USD: { rate: 4.99, freeOver: 35 }, GBP: { rate: 3.99, freeOver: 28 }, EUR: { rate: 4.49, freeOver: 32 }, AUD: { rate: 7.99, freeOver: 55 }, INR: { rate: 99, freeOver: 999 } }, multibuy: [{ qty: 2, percent: 10 }, { qty: 3, percent: 15 }], returnDays: 7, customPrice: { USD: 24, GBP: 18.5, EUR: 22, AUD: 38, INR: 2249 }, storeName: 'Casentiq', email: '', phone: '', whatsapp: '', deliveryText: '', returnsText: '', notice: '' };
+export let store = { checkout: 'test', methods: { cod: false, link: true, online: false }, waitlist: { on: true, title: 'We are currently out of stock.', text: 'Kindly leave your email address, and we’ll notify you as soon as the product is back in stock. Thank you for your patience!' }, shipping: { USD: { rate: 0 }, GBP: { rate: 0 }, EUR: { rate: 0 }, AUD: { rate: 0 }, CAD: { rate: 0 } }, multibuy: [{ qty: 2, percent: 10 }, { qty: 3, percent: 15 }], returnDays: 7, customPrice: { USD: 24, GBP: 18.5, EUR: 22, AUD: 38, CAD: 34 }, storeName: 'Casentiq', email: '', phone: '', whatsapp: '', deliveryText: '', returnsText: '', notice: '' };
 export let online = false;
 
 /** Pictures of a product, in order: the ones uploaded in the admin panel, or the launch photos (front, angle, side, detail) */

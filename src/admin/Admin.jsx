@@ -5,10 +5,10 @@ import { Btn, Field, Icon, Toast, go, useRoute } from './ui.jsx';
 import Home from './Home.jsx';
 import { Orders, Order, Shipments } from './Orders.jsx';
 import { Collections, Product, Products } from './Products.jsx';
-import { Customers, Discounts, Inquiries, Subscribers } from './People.jsx';
+import { Customers, Discounts, Inquiries, Subscribers, Waitlist } from './People.jsx';
 import Settings from './Settings.jsx';
 
-const nav = [['', 'Home', 'home'], ['orders', 'Orders', 'orders'], ['shipments', 'Shipments', 'truck'], ['products', 'Products', 'tag'], ['collections', 'Collections', 'grid'], ['inquiries', 'Inquiries', 'chat'], ['customers', 'Customers', 'users'], ['discounts', 'Discounts', 'percent'], ['subscribers', 'Email list', 'mail'], ['settings', 'Settings', 'cog']];
+const nav = [['', 'Home', 'home'], ['orders', 'Orders', 'orders'], ['shipments', 'Shipments', 'truck'], ['products', 'Products', 'tag'], ['collections', 'Collections', 'grid'], ['inquiries', 'Inquiries', 'chat'], ['customers', 'Customers', 'users'], ['discounts', 'Discounts', 'percent'], ['waitlist', 'Waiting list', 'clock'], ['subscribers', 'Email list', 'mail'], ['settings', 'Settings', 'cog']];
 
 export default function Admin() {
   const [user, setUser] = useState(undefined);
@@ -65,6 +65,7 @@ function Shell({ user, leave }) {
       case 'customers': return <Customers />;
       case 'discounts': return <Discounts />;
       case 'subscribers': return <Subscribers />;
+      case 'waitlist': return <Waitlist />;
       case 'settings': return <Settings user={user} />;
       default: return <Home user={user} />;
     }

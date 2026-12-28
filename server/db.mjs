@@ -24,6 +24,8 @@ CREATE TABLE IF NOT EXISTS shipments(order_id INTEGER PRIMARY KEY REFERENCES ord
 CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE, at TEXT NOT NULL, who TEXT NOT NULL, text TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS inquiries(id INTEGER PRIMARY KEY, created TEXT NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NOT NULL DEFAULT '', topic TEXT NOT NULL DEFAULT '', order_number TEXT NOT NULL DEFAULT '', message TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new', note TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS subscribers(email TEXT PRIMARY KEY COLLATE NOCASE, created TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS waitlist(id INTEGER PRIMARY KEY, email TEXT NOT NULL COLLATE NOCASE, items TEXT NOT NULL DEFAULT '[]', currency TEXT NOT NULL DEFAULT '', created TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS visits(day TEXT PRIMARY KEY, views INTEGER NOT NULL DEFAULT 0, visitors INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS discounts(code TEXT PRIMARY KEY COLLATE NOCASE, percent INTEGER NOT NULL, active INTEGER NOT NULL DEFAULT 1, ends TEXT, max_uses INTEGER, uses INTEGER NOT NULL DEFAULT 0, created TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS orders_created ON orders(created); CREATE INDEX IF NOT EXISTS items_order ON order_items(order_id); CREATE INDEX IF NOT EXISTS events_order ON events(order_id);`);
 
@@ -38,14 +40,16 @@ export const tx = (fn) => {
   try { const r = fn(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; }
 };
 
-export const CURRENCIES = ['USD', 'GBP', 'EUR', 'AUD', 'INR'];
+export const CURRENCIES = ['USD', 'GBP', 'EUR', 'AUD', 'CAD'];
 const defaults = {
   storeName: 'Casentiq', email: '', phone: '', whatsapp: '',
   checkout: 'test', // 'test' | 'live' | 'off'
-  methods: { cod: true, link: true, online: false },
+  methods: { cod: false, link: true, online: false },
+  // while stock is on its way: checkout only asks for an email address and the bag is kept for follow-up
+  waitlist: { on: true, title: 'We are currently out of stock.', text: 'Kindly leave your email address, and we’ll notify you as soon as the product is back in stock. Thank you for your patience!' },
   // delivery charge per order, and the order value from which delivery is free
-  shipping: { USD: { rate: 4.99, freeOver: 35 }, GBP: { rate: 3.99, freeOver: 28 }, EUR: { rate: 4.49, freeOver: 32 }, AUD: { rate: 7.99, freeOver: 55 }, INR: { rate: 99, freeOver: 999 } },
-  customPrice: { USD: 24, GBP: 18.5, EUR: 22, AUD: 38, INR: 2249 },
+  shipping: { USD: { rate: 0, freeOver: null }, GBP: { rate: 0, freeOver: null }, EUR: { rate: 0, freeOver: null }, AUD: { rate: 0, freeOver: null }, CAD: { rate: 0, freeOver: null } },
+  customPrice: { USD: 24, GBP: 18.5, EUR: 22, AUD: 38, CAD: 34 },
   // buy more, save more: the biggest step the bag reaches applies
   multibuy: [{ qty: 2, percent: 10 }, { qty: 3, percent: 15 }],
   returnDays: 7,
@@ -88,6 +92,29 @@ if (!meta.get('round2')) {
     const ship = get("SELECT value FROM settings WHERE key='shipping'");
     if (ship && Object.values(JSON.parse(ship.value)).every((v) => v.rate == null)) run("DELETE FROM settings WHERE key='shipping'");
     meta.set('round2', now());
+  });
+}
+// Round 3: Canadian dollars, free delivery everywhere, grown-up prints, no plain clear case, no cash on delivery
+if (!meta.get('round3')) {
+  const seed = JSON.parse(readFileSync(new URL('./seed.json', import.meta.url)));
+  tx(() => {
+    for (const p of all('SELECT id,prices FROM products')) {
+      const q = JSON.parse(p.prices);
+      if (q.CAD == null && q.USD != null) { q.CAD = Math.round(q.USD * 1.4); run('UPDATE products SET prices=? WHERE id=?', JSON.stringify(q), p.id); }
+    }
+    const custom = get("SELECT value FROM settings WHERE key='customPrice'");
+    if (custom) { const c = JSON.parse(custom.value); c.CAD ??= Math.round((c.USD ?? 24) * 1.4); delete c.INR; setSetting('customPrice', c); }
+    run("DELETE FROM settings WHERE key='shipping'");
+    const m = get("SELECT value FROM settings WHERE key='methods'");
+    if (m) setSetting('methods', { ...JSON.parse(m.value), cod: false });
+    run("UPDATE products SET status='draft', updated=? WHERE id='clear' AND builtin=1", now());
+    const top = get('SELECT MIN(position) m FROM collections').m ?? 0;
+    for (const c of seed.collections) if (!get('SELECT 1 FROM collections WHERE name=?', c)) run('INSERT INTO collections(name,position) VALUES(?,?)', c, c === 'Marble' ? top - 1 : 99);
+    const first = (get('SELECT MIN(position) m FROM products').m ?? 0) - 20;
+    seed.products.filter((p) => ['carrara', 'nerogold', 'rosequartz', 'pearl', 'tortoise', 'leopard', 'wavecheck', 'fernline'].includes(p.id)).forEach((p, i) =>
+      run(`INSERT OR IGNORE INTO products(id,name,kind,collection,description,status,prices,sku,bg,frame,body,art,clear,builtin,position,created,updated) VALUES(?,?,?,?,?,'active',?,?,?,?,?,?,0,1,?,?,?)`,
+        p.id, p.name, p.kind, p.set, p.blurb, JSON.stringify(p.prices), `CQ-${p.id.toUpperCase()}`, p.bg, p.frame ?? null, p.body ?? null, p.art ?? null, first + i, now(), now()));
+    meta.set('round3', now());
   });
 }
 export default db;

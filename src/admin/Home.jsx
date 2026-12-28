@@ -20,11 +20,13 @@ function Days({ rows }) {
 export default function Home({ user }) {
   const { data: d, error, load } = useLoad('/home');
   if (!d) return <Page title="Home"><Loading error={error} retry={load} /></Page>;
+  const views = d.visits ?? [], sum = (k, n) => views.filter((v) => v.day >= new Date(Date.now() - (n - 1) * 864e5).toISOString().slice(0, 10)).reduce((s, v) => s + v[k], 0);
   const todo = [['orders/tab-open', d.toShip, 'to pack and send', 'orders'], ['orders/tab-unpaid', d.unpaid, 'waiting for payment', 'percent'], ['inquiries', d.inquiries, d.inquiries === 1 ? 'new inquiry' : 'new inquiries', 'chat']];
   return (
     <Page title={`Hello, ${user.name.split(' ')[0]}`} sub={new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}>
       {d.checkout !== 'live' && <p className="banner">{d.checkout === 'test' ? 'Checkout is in test mode: shoppers can try it, but orders are marked as tests and stock does not change.' : 'Checkout is switched off, so nobody can order.'} {user.role === 'owner' && <a href="#/settings">Change this in settings</a>}</p>}
       <div className="todo">{todo.map(([to, n, t, icon]) => <a key={to} href={`#/${to}`}><Icon name={icon} /><strong>{n}</strong><span>{t}</span></a>)}</div>
+      <Card title="Visitors"><ul className="plain sales visits">{[[1, 'today'], [7, 'last 7 days'], [30, 'last 30 days']].map(([n, t]) => <li key={n}><strong>{sum('visitors', n)}</strong><span>{sum('visitors', n) === 1 ? 'visitor' : 'visitors'} {t}, {sum('views', n)} page {sum('views', n) === 1 ? 'view' : 'views'}</span></li>)}<li><strong>{d.waiting}</strong><span><a href="#/waitlist">left their email at checkout</a></span></li></ul><p className="muted">Counted without names, emails or addresses: one visitor is one browser on one day.</p></Card>
       <div className="two">
         <Card title="Orders"><Days rows={d.days} /></Card>
         <Card title="Sales, last 30 days">{d.sales.length ? <ul className="plain sales">{d.sales.map((s) => <li key={s.currency}><strong>{money(s.total, s.currency)}</strong><span>{s.n} {s.n === 1 ? 'order' : 'orders'} in {s.currency}</span></li>)}</ul> : <Empty title="No sales yet">Test orders are not counted here.</Empty>}</Card>

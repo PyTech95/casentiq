@@ -90,3 +90,45 @@ export function Policy({ which }) {
     </Panel>
   );
 }
+
+/** While stock is on its way: checkout only asks for an email address, and keeps what was in the bag */
+export function OutOfStock() {
+  const { setPanel, bag, currency } = useShop();
+  const close = () => setPanel(null);
+  const ref = useDialog(true, close);
+  const [state, setState] = useState({});
+  const w = store.waitlist ?? {};
+  const go = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.currentTarget));
+    setState({ busy: true });
+    try {
+      await send('/api/waitlist', { ...f, currency, items: bag.map((x) => ({ id: x.id, name: x.name, note: x.note, qty: x.qty })) });
+      setState({ done: f.email });
+    } catch (x) { setState({ error: online ? x.message : 'This works on the live site.' }); }
+  };
+  return (
+    <div className="over centre">
+      <motion.div className="scrim" onClick={close} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
+      <motion.div className="notice-box" role="dialog" aria-modal="true" aria-labelledby="oos-title" tabIndex={-1} ref={ref} initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16 }} transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}>
+        <button className="icon notice-close" aria-label="Close" onClick={close}><Close /></button>
+        {state.done ? (
+          <>
+            <h2 id="oos-title">Thank you</h2>
+            <p>We will email {state.done} as soon as your items are back in stock.</p>
+            <button className="btn wide" onClick={close}>Keep browsing</button>
+          </>
+        ) : (
+          <form onSubmit={go}>
+            <h2 id="oos-title">{w.title || 'We are currently out of stock.'}</h2>
+            <p>{w.text || 'Kindly leave your email address, and we’ll notify you as soon as the product is back in stock. Thank you for your patience!'}</p>
+            <label className="field"><span>Email address</span><input name="email" type="email" required autoComplete="email" maxLength={160} placeholder="you@example.com" autoFocus /></label>
+            <input name="website" tabIndex={-1} autoComplete="off" className="trap" aria-hidden="true" />
+            {state.error && <p className="form-error" role="alert">{state.error}</p>}
+            <button className="btn wide" disabled={state.busy}>{state.busy ? 'Sending…' : 'Notify me'}</button>
+          </form>
+        )}
+      </motion.div>
+    </div>
+  );
+}

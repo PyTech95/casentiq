@@ -18,6 +18,11 @@ function Store() {
   const ship = (c, k, v) => set({ shipping: { ...s.shipping, [c]: { ...s.shipping[c], [k]: v } } });
   return (
     <form onSubmit={save}>
+      <Card title="Out of stock sign-up">
+        <Check label="Ask for an email address instead of taking orders" hint="When a shopper goes to checkout, they see this message and can leave their email address. Nothing else is asked. The emails and what was in their bag are listed under Waiting list." checked={s.waitlist.on} onChange={(e) => set({ waitlist: { ...s.waitlist, on: e.target.checked } })} />
+        <Field label="Heading" value={s.waitlist.title} maxLength={120} required onChange={(e) => set({ waitlist: { ...s.waitlist, title: e.target.value } })} />
+        <Field label="Message" as="textarea" rows={3} value={s.waitlist.text} maxLength={600} required onChange={(e) => set({ waitlist: { ...s.waitlist, text: e.target.value } })} />
+      </Card>
       <Card title="Checkout">
         <fieldset className="choices"><legend className="sr">Checkout</legend>{[['test', 'Test mode', 'Shoppers can try the checkout. Orders are marked as tests and stock does not change.'], ['live', 'Live', 'Real orders. Switch this on when prices, stock and delivery are right.'], ['off', 'Closed', 'The shop can be seen, but nobody can order.']].map(([k, t, d]) => <label key={k} data-on={s.checkout === k || undefined}><input type="radio" name="checkout" checked={s.checkout === k} onChange={() => set({ checkout: k })} /><span><strong>{t}</strong>{d}</span></label>)}</fieldset>
         <h3>Ways to pay</h3>

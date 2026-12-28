@@ -60,7 +60,7 @@ function Bulk({ kind, n, busy, collections, onClose, onSave }) {
   </Modal>;
 }
 
-const blank = { name: '', kind: 'case', set: '', blurb: '', status: 'draft', prices: { USD: '', GBP: '', EUR: '', AUD: '', INR: '' }, compare: {}, sku: '', track: true, stock: 0, bg: '#d3def9', a: null, b: null };
+const blank = { name: '', kind: 'case', set: '', blurb: '', status: 'draft', prices: { USD: '', GBP: '', EUR: '', AUD: '', CAD: '' }, compare: {}, sku: '', track: true, stock: 0, bg: '#d3def9', a: null, b: null };
 export function Product({ id }) {
   const isNew = id === 'new' || id.startsWith('copy-');
   const { data, error, load } = useLoad('/products');

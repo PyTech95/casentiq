@@ -6,7 +6,7 @@ import { amount, format } from '../lib/money.js';
 import { art, base, byId, shot } from '../data/products.js';
 import { reduced, today, useNear } from '../lib/hooks.js';
 
-const pairs = [['w-cobalt', 'strawberry'], ['w-strawberry', 'stripe'], ['w-stripe', 'dot'], ['w-indigo', 'lemon'], ['w-dot', 'ribbon'], ['w-confetti', 'clear']];
+const pairs = [['w-cobalt', 'strawberry'], ['w-strawberry', 'stripe'], ['w-stripe', 'dot'], ['w-indigo', 'lemon'], ['w-dot', 'ribbon'], ['w-confetti', 'carrara']];
 const spring = { type: 'spring', stiffness: 520, damping: 24 };
 
 function Snap() {

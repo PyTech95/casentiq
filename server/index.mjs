@@ -56,7 +56,7 @@ const publicStore = () => {
   return {
     products: all("SELECT * FROM products WHERE status='active' ORDER BY position, created").map(product),
     collections: all('SELECT name FROM collections ORDER BY position,id').map((c) => c.name),
-    settings: { storeName: s.storeName, email: s.email, phone: s.phone, whatsapp: s.whatsapp, checkout: s.checkout, methods: { ...s.methods, online: payOnline(s) }, shipping: s.shipping, customPrice: s.customPrice, multibuy: s.multibuy, returnDays: s.returnDays, deliveryText: s.deliveryText, returnsText: s.returnsText, notice: s.notice },
+    settings: { storeName: s.storeName, email: s.email, phone: s.phone, whatsapp: s.whatsapp, checkout: s.checkout, methods: { ...s.methods, online: payOnline(s) }, shipping: s.shipping, customPrice: s.customPrice, multibuy: s.multibuy, returnDays: s.returnDays, waitlist: s.waitlist, deliveryText: s.deliveryText, returnsText: s.returnsText, notice: s.notice },
   };
 };
 
@@ -171,6 +171,21 @@ on('POST', '/api/inquiry', (r) => {
   run('INSERT INTO inquiries(created,name,email,phone,topic,order_number,message) VALUES(?,?,?,?,?,?,?)', now(), str(b.name, 100, 'Name', true), email(b.email), str(b.phone, 30, 'Phone'), str(b.topic, 60, 'Topic'), str(b.order, 20, 'Order number'), str(b.message, 3000, 'Message', true));
   return { ok: true };
 });
+/* while stock is on its way, checkout keeps only an email address and what was in the bag */
+on('POST', '/api/waitlist', (r) => {
+  limit(r, 'waitlist', 8, 30);
+  const b = r.json; if (b.website) return { ok: true };
+  const mail = email(b.email), currency = CURRENCIES.includes(b.currency) ? b.currency : '';
+  const items = (Array.isArray(b.items) ? b.items : []).slice(0, 40).map((i) => ({ id: str(i.id, 60, 'Item'), name: str(i.name, 90, 'Item name'), note: str(i.note, 80, 'Phone model'), qty: int(i.qty || 1, 1, 50, 'Quantity') }));
+  run('INSERT INTO waitlist(email,items,currency,created) VALUES(?,?,?,?)', mail, JSON.stringify(items), currency, now());
+  return { ok: true };
+});
+/* visit count: a number per day and nothing about the person */
+on('POST', '/api/visit', (r) => {
+  limit(r, 'visit', 120, 10);
+  run('INSERT INTO visits(day,views,visitors) VALUES(?,1,?) ON CONFLICT(day) DO UPDATE SET views=views+1, visitors=visitors+excluded.visitors', now().slice(0, 10), r.json?.first ? 1 : 0);
+  return { ok: true };
+});
 on('POST', '/api/subscribe', (r) => { limit(r, 'subscribe', 6, 30); run('INSERT OR IGNORE INTO subscribers VALUES(?,?)', email(r.json.email), now()); return { ok: true }; });
 
 /* --- admin: sign-in --- */
@@ -218,6 +233,8 @@ on('GET', `${A}/home`, () => {
     recent: all('SELECT id,number,created,name,currency,total,payment,fulfilment,cancelled,test FROM orders ORDER BY id DESC LIMIT 6'),
     messages: all("SELECT id,created,name,topic,message,status FROM inquiries ORDER BY id DESC LIMIT 4"),
     top: all('SELECT i.name, SUM(i.qty) n FROM order_items i JOIN orders o ON o.id=i.order_id WHERE o.created>=? AND o.cancelled=0 GROUP BY i.name ORDER BY n DESC LIMIT 5', month),
+    visits: all('SELECT * FROM visits WHERE day>=? ORDER BY day', new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10)),
+    waiting: get('SELECT COUNT(*) n FROM waitlist').n,
     checkout: s.checkout, active: get("SELECT COUNT(*) n FROM products WHERE status='active'").n,
   };
 }, 'staff');
@@ -253,7 +270,7 @@ on('PATCH', `${A}/products`, (r) => {
       if (status) { oneOf(status, ['active', 'draft'], 'Status'); if (status === 'active' && !p.image_a && !p.builtin) throw new Bad(`${p.name} needs a picture before it can be published`); run('UPDATE products SET status=?,updated=? WHERE id=?', status, now(), p.id); }
       if (stock != null) run('UPDATE products SET track=1,stock=?,updated=? WHERE id=?', int(stock, 0, 1e6, 'Stock'), now(), p.id);
       if (set != null) { if (set && !get('SELECT 1 FROM collections WHERE name=?', set)) throw new Bad('That collection does not exist'); run('UPDATE products SET collection=?,updated=? WHERE id=?', set, now(), p.id); }
-      if (percent != null) { const k = 1 + int(percent, -90, 500, 'Change') / 100, q = JSON.parse(p.prices); for (const c of CURRENCIES) q[c] = c === 'INR' ? Math.round(q[c] * k) : Math.round(q[c] * k * 2) / 2; run('UPDATE products SET prices=?,updated=? WHERE id=?', JSON.stringify(q), now(), p.id); }
+      if (percent != null) { const k = 1 + int(percent, -90, 500, 'Change') / 100, q = JSON.parse(p.prices); for (const c of CURRENCIES) q[c] = Math.round(q[c] * k * 2) / 2; run('UPDATE products SET prices=?,updated=? WHERE id=?', JSON.stringify(q), now(), p.id); }
     }
     return { ok: true };
   });
@@ -327,6 +344,8 @@ on('PATCH', `${A}/inquiries/:id`, (r) => { const b = r.json; if (b.status) chang
 on('DELETE', `${A}/inquiries/:id`, (r) => { changes(run('DELETE FROM inquiries WHERE id=?', r.params.id)); return { ok: true }; }, 'staff');
 on('GET', `${A}/customers`, () => ({ customers: all('SELECT c.*, COUNT(o.id) orders, MAX(o.created) last FROM customers c LEFT JOIN orders o ON o.customer_id=c.id GROUP BY c.id ORDER BY last DESC LIMIT 2000'), spend: all('SELECT customer_id id, currency, SUM(total) total FROM orders WHERE cancelled=0 AND test=0 GROUP BY customer_id, currency') }), 'staff');
 on('PATCH', `${A}/customers/:id`, (r) => { changes(run('UPDATE customers SET note=? WHERE id=?', str(r.json.note, 2000, 'Note'), r.params.id)); return { ok: true }; }, 'staff');
+on('GET', `${A}/waitlist`, () => ({ waitlist: all('SELECT * FROM waitlist ORDER BY id DESC').map((w) => ({ ...w, items: JSON.parse(w.items) })) }), 'staff');
+on('DELETE', `${A}/waitlist/:id`, (r) => { changes(run('DELETE FROM waitlist WHERE id=?', r.params.id)); return { ok: true }; }, 'staff');
 on('GET', `${A}/subscribers`, () => ({ subscribers: all('SELECT * FROM subscribers ORDER BY created DESC') }), 'staff');
 on('DELETE', `${A}/subscribers/:email`, (r) => { changes(run('DELETE FROM subscribers WHERE email=?', r.params.email)); return { ok: true }; }, 'staff');
 
@@ -347,6 +366,7 @@ on('PUT', `${A}/settings`, (r) => {
     if (k === 'checkout') out[k] = oneOf(b[k], ['test', 'live', 'off'], 'Checkout');
     else if (k === 'methods') { out[k] = { cod: !!b[k].cod, link: !!b[k].link, online: !!b[k].online }; if (!out[k].cod && !out[k].link && !out[k].online) throw new Bad('Keep at least one payment method on'); }
     else if (k === 'multibuy') { if (!Array.isArray(b[k]) || b[k].length > 4) throw new Bad('Use up to 4 multi-buy steps'); out[k] = b[k].map((t) => ({ qty: int(t.qty, 2, 50, 'Multi-buy quantity'), percent: int(t.percent, 1, 90, 'Multi-buy percent') })).sort((x, y) => x.qty - y.qty); }
+    else if (k === 'waitlist') out[k] = { on: !!b[k].on, title: str(b[k].title, 120, 'Out of stock heading', true), text: str(b[k].text, 600, 'Out of stock message', true) };
     else if (k === 'returnDays') out[k] = int(b[k], 0, 90, 'Return days');
     else if (k === 'razorpay') { const keyId = str(b[k].keyId, 60, 'Razorpay key ID'); if (keyId && !/^rzp_(test|live)_[A-Za-z0-9]+$/.test(keyId)) throw new Bad('The Razorpay key ID starts with rzp_live_ or rzp_test_'); out[k] = { keyId, keySecret: str(b[k].keySecret, 80, 'Razorpay key secret') || settings().razorpay.keySecret }; }
     else if (k === 'shipping') out[k] = Object.fromEntries(CURRENCIES.map((c) => { const v = b[k]?.[c] ?? {}, n = (x, l) => (x === '' || x == null ? null : money(x, l)); return [c, { rate: n(v.rate, `Delivery charge in ${c}`), freeOver: n(v.freeOver, `Free delivery amount in ${c}`) }]; }));
@@ -371,6 +391,7 @@ on('POST', `${A}/password`, (r) => {
 const csv = (rows) => '﻿' + rows.map((r) => r.map((v) => { let s = String(v ?? ''); if (/^[=+\-@\t]/.test(s)) s = `'${s}`; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(',')).join('\r\n');
 const file = (r, name, rows) => { r.res.setHeader('Content-Type', 'text/csv; charset=utf-8'); r.res.setHeader('Content-Disposition', `attachment; filename="${name}"`); r.res.end(csv(rows)); };
 on('GET', `${A}/export/orders.csv`, (r) => file(r, 'orders.csv', [['Order', 'Date', 'Name', 'Email', 'Phone', 'Address', 'Items', 'Currency', 'Subtotal', 'Discount', 'Delivery', 'Total', 'Payment', 'Status', 'Courier', 'Tracking', 'Test'], ...all('SELECT o.*, s.courier, s.tracking FROM orders o LEFT JOIN shipments s ON s.order_id=o.id ORDER BY o.id DESC').map((o) => [o.number, o.created, o.name, o.email, o.phone, Object.values(JSON.parse(o.address)).filter(Boolean).join(', '), all('SELECT name,variant,qty FROM order_items WHERE order_id=?', o.id).map((i) => `${i.qty} x ${i.name} (${i.variant})`).join('; '), o.currency, o.subtotal / 100, o.discount / 100, o.shipping == null ? '' : o.shipping / 100, o.total / 100, o.payment, o.cancelled ? 'cancelled' : o.fulfilment, o.courier, o.tracking, o.test ? 'yes' : ''])]), 'staff');
+on('GET', `${A}/export/waitlist.csv`, (r) => file(r, 'waiting-list.csv', [['Email', 'Left on', 'Currency', 'Bag'], ...all('SELECT * FROM waitlist ORDER BY id DESC').map((w) => [w.email, w.created, w.currency, JSON.parse(w.items).map((i) => `${i.qty} x ${i.name}${i.note ? ` (${i.note})` : ''}`).join('; ')])]), 'staff');
 on('GET', `${A}/export/subscribers.csv`, (r) => file(r, 'subscribers.csv', [['Email', 'Signed up'], ...all('SELECT * FROM subscribers ORDER BY created DESC').map((s) => [s.email, s.created])]), 'staff');
 
 /* ---------- server ---------- */

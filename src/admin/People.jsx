@@ -73,3 +73,15 @@ export function Subscribers() {
     </Page>
   );
 }
+
+export function Waitlist() {
+  const { data, error, load } = useLoad('/waitlist');
+  const [, act] = useAction();
+  if (!data) return <Page title="Waiting list"><Loading error={error} retry={load} /></Page>;
+  const list = data.waitlist;
+  return (
+    <Page title="Waiting list" sub="Shoppers who reached checkout while stock was out, with what was in their bag." actions={list.length > 0 && <Btn href="/api/admin/export/waitlist.csv">Download as CSV</Btn>}>
+      <Card flush>{!list.length ? <Empty title="Nobody yet">When a shopper leaves their email address at checkout, it shows up here.</Empty> : <div className="scroll"><table><thead><tr><th>Email</th><th>Bag</th><th>Currency</th><th>Left on</th><th><span className="sr">Actions</span></th></tr></thead><tbody>{list.map((w) => <tr key={w.id}><td><a href={`mailto:${w.email}`}>{w.email}</a></td><td>{w.items.length ? w.items.map((i, n) => <div key={n}>{i.qty} × {i.name}{i.note && <small className="muted"> · {i.note}</small>}</div>) : '–'}</td><td>{w.currency || '–'}</td><td>{when(w.created)}</td><td className="num"><Sure ask="Yes, remove" onYes={async () => { if (await act(() => del(`/waitlist/${w.id}`), 'Removed')) load(); }}>Remove</Sure></td></tr>)}</tbody></table></div>}</Card>
+    </Page>
+  );
+}

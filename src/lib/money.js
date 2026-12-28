@@ -5,11 +5,11 @@ export const currencies = {
   GBP: { symbol: '£', label: 'British pound', locale: 'en-GB' },
   EUR: { symbol: '€', label: 'Euro', locale: 'en-IE' },
   AUD: { symbol: 'A$', label: 'Australian dollar', locale: 'en-AU' },
-  INR: { symbol: '₹', label: 'Indian rupee', locale: 'en-IN' },
+  CAD: { symbol: 'C$', label: 'Canadian dollar', locale: 'en-CA' },
 };
 
 // A product saved before a currency was added still gets a sensible price in it
-const fallback = { AUD: (p) => (p?.USD != null ? Math.round(p.USD * 1.6) : undefined) };
+const fallback = { AUD: (p) => (p?.USD != null ? Math.round(p.USD * 1.6) : undefined), CAD: (p) => (p?.USD != null ? Math.round(p.USD * 1.4) : undefined) };
 export const amount = (prices, code) => prices?.[code] ?? fallback[code]?.(prices) ?? 0;
 
 export const format = (value, code) =>

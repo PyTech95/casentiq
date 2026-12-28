@@ -12,13 +12,13 @@ import { cityList, countries, dialCodes, postcodeRule, regions } from '../data/g
 import { PayMarks } from './Info.jsx';
 
 const methods = {
-  online: ['Pay online now', 'Card, UPI, net banking or wallet, through Razorpay'],
+  online: ['Pay online now', 'Card or net banking, through Razorpay'],
   cod: ['Cash on delivery', 'Pay the courier when it arrives. India only.'],
   link: ['Payment link', 'We check your order and email you a secure link to pay'],
 };
 const Req = () => <b className="req" aria-hidden="true">*</b>;
 const F = ({ label, name, wide, required, hint, ...p }) => <label className={`field ${wide ? 'wide-field' : ''}`}><span>{label}{required && <Req />}</span><input name={name} required={required} {...p} />{hint && <small>{hint}</small>}</label>;
-const homeCountry = { INR: 'IN', GBP: 'GB', AUD: 'AU', EUR: 'DE', USD: 'US' };
+const homeCountry = { CAD: 'CA', GBP: 'GB', AUD: 'AU', EUR: 'DE', USD: 'US' };
 let razorpay;
 const loadRazorpay = () => (razorpay ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = () => ok(window.Razorpay); s.onerror = () => { razorpay = null; no(new Error('The payment window could not open. Check your connection and try again.')); }; document.head.appendChild(s); }));
 

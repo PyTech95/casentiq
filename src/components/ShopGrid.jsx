@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useShop } from '../lib/shop.jsx';
-import { filters, products, shot } from '../data/products.js';
+import { byId, filters, products, shot } from '../data/products.js';
 import { devices } from '../data/devices.js';
 import ProductCard from './ProductCard.jsx';
 
@@ -26,11 +26,8 @@ export default function ShopGrid() {
 
   return (
     <section className="shop wrap" id="shop">
+      <Trio device={device} />
       <div className="shop-head">
-        <h2>
-          <label htmlFor="device">Cases and extras for your</label><br />
-          <span className="device-pick"><span aria-hidden="true">{device}</span><DeviceSelect id="device" /></span>
-        </h2>
         <div className="filters" role="group" aria-label="Filter products">
           {filters.map((f) => (
             <button key={f} aria-pressed={f === filter} onClick={() => setFilter(f)}>
@@ -49,8 +46,28 @@ export default function ShopGrid() {
           {end && <PickTile key="pick-tile" n={list.length + 2} />}
         </AnimatePresence>
       </div>
-      {shown.length < list.length && <div className="more"><button className="btn" onClick={() => setAll(true)}>Show all {list.length} products</button></div>}
+      {shown.length < list.length && <div className="more"><button className="btn" onClick={() => setAll(true)}>Show all products</button></div>}
     </section>
+  );
+}
+
+// three cases fanned out on a dark band, with the phone picker beside them
+const TRIO = ['carrara', 'rosequartz', 'tortoise'];
+function Trio({ device }) {
+  const { setSheet } = useShop();
+  const list = TRIO.filter((id) => shot(id));
+  return (
+    <div className="trio">
+      <div className="trio-copy">
+        <h2>Cases as considered as the phone inside</h2>
+        <p>Slim, drop-tested protection in marble, tortoiseshell, leopard and more. Made for iPhone, Samsung Galaxy and Google Pixel.</p>
+        <label className="trio-pick" htmlFor="device"><span>Shopping for</span><span className="device-pick"><span aria-hidden="true">{device}</span><DeviceSelect id="device" /></span></label>
+      </div>
+      <div className="trio-stage" aria-hidden="true">
+        {list.map((id, i) => <motion.button key={id} tabIndex={-1} className={`trio-case t${i}`} onClick={() => setSheet(id)} initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.7, delay: i * 0.12, ease: [0.2, 0.8, 0.2, 1] }}><img src={shot(id)} alt="" loading="lazy" /></motion.button>)}
+        {byId[list[1]] && <span className="trio-tag">{byId[list[1]].name}</span>}
+      </div>
+    </div>
   );
 }
 
@@ -63,7 +80,7 @@ function PickTile({ n }) {
   return (
     <motion.button className={`tile pick ${fit}`} style={{ '--wide': left(4), '--mid': left(3) }} onClick={any} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <span className="tile-text"><strong>Can’t choose?</strong><span>Let chance pick one of the {products.length}.</span><em className="btn">Pick for me</em></span>
-      <span className="pick-fan" aria-hidden="true">{['cat', 'lemon', 'moth'].map((id) => <img key={id} src={shot(id)} alt="" loading="lazy" />)}</span>
+      <span className="pick-fan" aria-hidden="true">{['leopard', 'nerogold', 'pearl'].map((id) => <img key={id} src={shot(id)} alt="" loading="lazy" />)}</span>
     </motion.button>
   );
 }

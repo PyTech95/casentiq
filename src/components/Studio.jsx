@@ -197,7 +197,7 @@ export default function Studio() {
             <span className="price big">{price(store.customPrice)}</span>
             <motion.button className="btn" whileTap={{ scale: 0.96 }} disabled={busy} onClick={toBag}>{busy ? 'Uploading your picture…' : 'Add this one to bag'}</motion.button>
           </div>
-          <p className="small-print">Printed to order and sent in 3 to 4 working days. We check every picture before printing and contact you if it is not sharp enough.</p>
+          <p className="small-print">Printed to order and dispatched promptly. We check every picture before printing and contact you if it is not sharp enough.</p>
         </div>
       </div>
     </section>

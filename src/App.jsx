@@ -3,7 +3,6 @@ import { ShopProvider } from './lib/shop.jsx';
 import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
 import ShopGrid from './components/ShopGrid.jsx';
-import Holiday from './components/Holiday.jsx';
 import Inside from './components/Inside.jsx';
 import Studio from './components/Studio.jsx';
 import Accessories from './components/Accessories.jsx';
@@ -22,7 +21,6 @@ export default function App() {
           <Hero />
           <Perks />
           <ShopGrid />
-          <Holiday />
           <Inside />
           <Studio />
           <Accessories />

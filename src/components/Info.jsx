@@ -16,12 +16,13 @@ export const topics = {
 const freeLine = (currency) => {
   const r = store.shipping?.[currency];
   if (!r || r.rate == null) return null;
-  if (r.rate === 0) return 'Delivery is free on every order.';
+  if (r.rate === 0) return 'Free delivery.';
   return r.freeOver != null ? `Free delivery on orders over ${format(r.freeOver, currency)}. Below that, delivery is ${format(r.rate, currency)}.` : `Delivery is ${format(r.rate, currency)} per order.`;
 };
+export const DELIVERY = 'Standard delivery in 5 to 7 days.';
 export const offerLines = (currency) => [
   freeLine(currency),
-  ...(store.multibuy ?? []).map((t) => `Buy ${t.qty} or more, save ${t.percent}% on the whole bag.`),
+  ...(store.multibuy ?? []).map((t, i, list) => `Buy ${t.qty}${i === list.length - 1 ? ' or more' : ''}, save ${t.percent}% on the whole bag.`),
 ].filter(Boolean);
 
 function Size() {
@@ -49,13 +50,11 @@ function Delivery() {
   return (
     <>
       <dl className="facts-list">
-        <div><dt>Packed and sent</dt><dd>Within 1 to 2 working days. Design-your-own cases are printed to order and leave in 3 to 4 working days.</dd></div>
-        <div><dt>India</dt><dd>3 to 6 working days</dd></div>
-        <div><dt>USA, UK, Europe, Australia, Canada</dt><dd>7 to 12 working days, tracked</dd></div>
-        <div><dt>UAE, Singapore and the rest of the world</dt><dd>8 to 15 working days, tracked</dd></div>
+        <div><dt>Delivery time</dt><dd>{DELIVERY}</dd></div>
+        <div><dt>Dispatch</dt><dd>Orders are dispatched promptly, with reliable tracking. Delivery times vary depending on the destination.</dd></div>
         {free && <div><dt>Cost</dt><dd>{free}</dd></div>}
       </dl>
-      <p className="policy">You get a tracking number by email when your order leaves us, and you can follow it any time under “Track an order”. Import duties, where a country charges them, are paid by the buyer.</p>
+      <p className="policy">You get a tracking number by email when your order is on its way, and you can follow it any time under “Track an order”.</p>
       {store.deliveryText && <p className="policy">{store.deliveryText}</p>}
     </>
   );
@@ -93,9 +92,9 @@ function Payments() {
     <>
       <PayMarks />
       <dl className="facts-list">
-        {store.methods?.online && <div><dt>Pay online</dt><dd>Cards (Visa, Mastercard, RuPay, American Express), UPI, net banking and wallets, through Razorpay. International cards are charged in the currency you shop in.</dd></div>}
+        {store.methods?.online && <div><dt>Pay online</dt><dd>Cards (Visa, Mastercard, American Express) and net banking. Cards are charged in the currency you shop in.</dd></div>}
         {store.methods?.cod && <div><dt>Cash on delivery</dt><dd>For orders delivered in India. Pay the courier when your parcel arrives.</dd></div>}
-        {store.methods?.link && <div><dt>Payment link</dt><dd>We check your order and email you a secure link to pay by card, UPI or PayPal.</dd></div>}
+        {store.methods?.link && <div><dt>Payment link</dt><dd>We check your order and email you a secure link to pay by card or PayPal.</dd></div>}
       </dl>
       <p className="policy">Your card details go straight to the payment company over an encrypted connection. Casentiq never sees or stores them.</p>
     </>
@@ -103,7 +102,7 @@ function Payments() {
 }
 
 export function PayMarks() {
-  return <ul className="paymarks" aria-label="Ways to pay">{['Visa', 'Mastercard', 'RuPay', 'Amex', 'UPI', 'Net banking', 'PayPal'].map((m) => <li key={m}>{m}</li>)}</ul>;
+  return <ul className="paymarks" aria-label="Ways to pay">{['Visa', 'Mastercard', 'Amex', 'Net banking', 'PayPal'].map((m) => <li key={m}>{m}</li>)}</ul>;
 }
 
 export default function Info({ which }) {

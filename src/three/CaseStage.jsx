@@ -5,7 +5,7 @@ import { useNear } from '../lib/hooks.js';
  * A live 3D case. Loads three.js only when it is about to be seen and
  * falls back to the still image when WebGL is not available.
  */
-const CaseStage = forwardRef(function CaseStage({ look, options, still, label, className = '', onFrame, onTouch, children }, ref) {
+const CaseStage = forwardRef(function CaseStage({ look, options, still, label, className = '', onFrame, onTouch, caseStyle, children }, ref) {
   const canvas = useRef(null);
   const stage = useRef(null);
   const latest = useRef(look);
@@ -26,6 +26,7 @@ const CaseStage = forwardRef(function CaseStage({ look, options, still, label, c
         const s = new Stage(canvas.current, options);
         stage.current = s;
         await s.load();
+        if (caseStyle) s.setStyle(caseStyle);
         await s.dress(latest.current);
         if (s.dead) return;
         s.start();
@@ -42,6 +43,7 @@ const CaseStage = forwardRef(function CaseStage({ look, options, still, label, c
 
   useEffect(() => { const s = stage.current; if (!s || !ready) return; near ? s.start() : s.stop(); }, [near, ready]);
   useEffect(() => { if (stage.current) { stage.current.onFrame = onFrame; stage.current.onTouch = onTouch; } });
+  useEffect(() => { if (ready && caseStyle) stage.current?.setStyle(caseStyle); }, [ready, caseStyle]);
   useEffect(() => () => { stage.current?.dispose(); stage.current = null; }, []);
 
   return (

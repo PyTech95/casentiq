@@ -3,13 +3,14 @@ import { AnimatePresence, motion } from 'motion/react';
 import CaseStage from '../three/CaseStage.jsx';
 import { useShop } from '../lib/shop.jsx';
 import { useDialog } from '../lib/hooks.js';
-import { art, byId, gallery, products, shot, store } from '../data/products.js';
+import { art, byId, gallery, products, shot, store, styleShot } from '../data/products.js';
+import { styleOf, styles } from '../data/styles.js';
 import { mm, phones, specsFor, withCase } from '../data/specs.js';
-import Info, { offerLines, topics } from './Info.jsx';
+import Info, { DELIVERY, offerLines, topics } from './Info.jsx';
 import { DeviceSelect } from './ShopGrid.jsx';
 import { Price } from './ProductCard.jsx';
 import Checkout from './Checkout.jsx';
-import { Contact, Track } from './Help.jsx';
+import { Contact, OutOfStock, Track } from './Help.jsx';
 import { Close, Heart, Minus, Plus, Search, Spin } from './Icons.jsx';
 
 const ease = [0.2, 0.8, 0.2, 1];
@@ -21,7 +22,7 @@ export default function Overlays() {
     <>
       <AnimatePresence>{panel === 'bag' && <BagPanel key="bag" />}</AnimatePresence>
       <AnimatePresence>{panel === 'search' && <SearchPanel key="search" />}</AnimatePresence>
-      <AnimatePresence>{panel === 'checkout' && <Checkout key="checkout" />}</AnimatePresence>
+      <AnimatePresence>{panel === 'checkout' && (store.waitlist?.on ? <OutOfStock key="oos" /> : <Checkout key="checkout" />)}</AnimatePresence>
       <AnimatePresence>{panel === 'contact' && <Contact key="contact" />}</AnimatePresence>
       <AnimatePresence>{panel === 'track' && <Track key="track" />}</AnimatePresence>
       <AnimatePresence>{sheet && byId[sheet] && <ProductSheet key="sheet" p={byId[sheet]} />}</AnimatePresence>
@@ -89,7 +90,7 @@ function SearchPanel() {
   useEffect(() => { input.current?.focus({ preventScroll: true }); }, []);
   const hits = useMemo(() => {
     const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean).map((w) => (w.length > 3 ? w.replace(/(ies|es|y|s)$/, '') : w)); // daisy finds daisies
-    return words.length ? products.filter((p) => words.every((w) => `${p.name} ${p.set} ${p.kind} ${p.blurb}`.toLowerCase().includes(w))) : products.filter((p) => ['lemon', 'fairisle', 'w-stripe', 'cat', 'cleardaisy', 'moth'].includes(p.id));
+    return words.length ? products.filter((p) => words.every((w) => `${p.name} ${p.set} ${p.kind} ${p.blurb}`.toLowerCase().includes(w))) : products.filter((p) => ['carrara', 'tortoise', 'w-stripe', 'leopard', 'rosequartz', 'nerogold'].includes(p.id));
   }, [q]);
   return (
     <div className="over">
@@ -110,13 +111,16 @@ function ProductSheet({ p }) {
   const ref = useDialog(true, close);
   const pics = gallery(p.id);
   const spin = !!p.art && !p.a; // a picture uploaded in the admin panel replaces the 3D view
-  const [view, setView] = useState(0); // a picture's index, or 'live' for the 3D view
+  const [view, setView] = useState(0); // a picture's index, 'style' for the chosen case style, or 'live' for the 3D view
+  const [style, setStyle] = useState('classic');
+  const styleable = p.kind === 'case' && !!styleShot(p.id, 'classic');
   const [dir, setDir] = useState(1);
   const loved = saved.includes(p.id);
   const pair = (x) => x.id === `w-${p.id}` || `w-${x.id}` === p.id;
   const also = products.filter((x) => x.id !== p.id && (x.set === p.set || x.id === `w-${p.id}` || `w-${x.id}` === p.id)).sort((x, y) => pair(y) - pair(x)).slice(0, 4);
-  useEffect(() => { setView(0); ref.current?.scrollTo(0, 0); }, [p.id, ref]);
-  const go = (by) => { setDir(by); setView((v) => ((v === 'live' ? 0 : v) + by + pics.length) % pics.length); };
+  useEffect(() => { setView(0); setStyle('classic'); ref.current?.scrollTo(0, 0); }, [p.id, ref]);
+  const go = (by) => { setDir(by); setView((v) => ((typeof v === 'number' ? v : 0) + by + pics.length) % pics.length); };
+  const pickStyle = (id) => { setStyle(id); setDir(1); if (view !== 'live') setView('style'); };
   const phone = phones[device];
   const forPhone = p.kind === 'case' || p.kind === 'glass';
   const names = ['Back', 'Angle', 'Side', 'Front'];
@@ -126,14 +130,18 @@ function ProductSheet({ p }) {
       <motion.div className="sheet" role="dialog" aria-modal="true" aria-label={p.name} tabIndex={-1} ref={ref} initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ duration: 0.5, ease }}>
         <button className="icon sheet-close" aria-label="Close" onClick={close}><Close /></button>
         <div className="sheet-media" style={{ background: p.bg }}>
-          {view === 'live' ? <CaseStage key={p.id} look={{ src: art(p.art), frame: p.frame, body: p.body, screen: p.hue ?? p.bg }} still={shot(p.id)} options={{ fit: 20.5 }} label={`${p.name} in 3D. Drag to turn it.`} /> : (
+          {view === 'live' ? <CaseStage key={p.id} caseStyle={style} look={{ src: art(p.art), frame: p.frame, body: p.body, screen: p.hue ?? p.bg }} still={shot(p.id)} options={{ fit: 20.5 }} label={`${p.name} in 3D. Drag to turn it.`} /> : view === 'style' ? (
+            <AnimatePresence initial={false} mode="popLayout">
+              <motion.img key={`${p.id}-${style}`} className="sheet-img" src={styleShot(p.id, style)} alt={`${p.name}, ${styleOf(style).name} case`} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease }} />
+            </AnimatePresence>
+          ) : (
             <AnimatePresence initial={false} custom={dir} mode="popLayout">
               <motion.img key={`${p.id}-${view}`} className="sheet-img" src={pics[view]} alt={`${p.name}, ${(names[view] ?? `picture ${view + 1}`).toLowerCase()} view`} custom={dir}
                 initial={{ opacity: 0, x: dir * 60 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: dir * -60 }} transition={{ duration: 0.3, ease }}
                 drag={pics.length > 1 ? 'x' : false} dragConstraints={{ left: 0, right: 0 }} dragElastic={0.4} onDragEnd={(e, i) => { if (Math.abs(i.offset.x) > 60) go(i.offset.x < 0 ? 1 : -1); }} />
             </AnimatePresence>
           )}
-          {pics.length > 1 && view !== 'live' && <><button className="icon arrow prev" aria-label="Previous picture" onClick={() => go(-1)}>‹</button><button className="icon arrow next" aria-label="Next picture" onClick={() => go(1)}>›</button></>}
+          {pics.length > 1 && typeof view === 'number' && <><button className="icon arrow prev" aria-label="Previous picture" onClick={() => go(-1)}>‹</button><button className="icon arrow next" aria-label="Next picture" onClick={() => go(1)}>›</button></>}
           <div className="views" role="group" aria-label="Pictures">
             {pics.map((src, i) => <button key={src} className="pic" aria-pressed={view === i} aria-label={`${names[i] ?? 'Picture'} view`} onClick={() => { setDir(i > view ? 1 : -1); setView(i); }}><img src={src} alt="" /></button>)}
             {spin && <button aria-pressed={view === 'live'} onClick={() => setView('live')}><Spin size={18} />3D</button>}
@@ -144,8 +152,14 @@ function ProductSheet({ p }) {
           <Price p={p} className="big" />
           <p className="lede">{p.blurb}</p>
           {p.kind === 'wallet' ? <p className="fits">Fits any case with a magnet ring.</p> : p.kind === 'other' ? null : <label className="field" htmlFor="sheet-device"><span>Your phone</span><DeviceSelect id="sheet-device" /></label>}
+          {styleable && (
+            <label className="field" htmlFor="sheet-style"><span>Case style</span>
+              <select id="sheet-style" value={style} onChange={(e) => pickStyle(e.target.value)}>{styles.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
+              <small>{styleOf(style).note}</small>
+            </label>
+          )}
           <div className="row">
-            <button className="btn grow" disabled={p.soldOut} onClick={() => add(p)}>{p.soldOut ? 'Sold out' : 'Add to bag'}</button>
+            <button className="btn grow" disabled={p.soldOut} onClick={() => add(styleable ? { ...p, note: `${device} · ${styleOf(style).name}` } : p)}>{p.soldOut ? 'Sold out' : 'Add to bag'}</button>
             <button className="icon ring-btn" aria-pressed={loved} aria-label={loved ? 'Remove from saved' : 'Save for later'} onClick={() => toggleSaved(p.id)}><Heart on={loved} /></button>
           </div>
           <ul className="perks-mini">{offerLines(currency).map((l) => <li key={l}>{l}</li>)}</ul>
@@ -168,7 +182,7 @@ function ProductSheet({ p }) {
             )}
             <details>
               <summary>Shipping</summary>
-              <p>Sent within 1 to 2 working days. India 3 to 6 working days; USA, UK, Europe and Australia 7 to 12 working days, tracked.</p>
+              <p>{DELIVERY} Orders are dispatched promptly, with reliable tracking. Delivery times vary depending on the destination.</p>
               <button className="link" onClick={() => setPanel('delivery')}>Shipping and delivery times</button>
             </details>
             <details>

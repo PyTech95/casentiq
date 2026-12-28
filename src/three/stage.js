@@ -104,6 +104,32 @@ export class Stage {
     this.ready = true;
   }
 
+  /** Case style: classic, slim, tough or luxe (see src/data/styles.js) */
+  setStyle(id = 'classic') {
+    this.style = id;
+    if (!this.ready) return;
+    const { plate, frame: f, ring } = this.mats, base = this.frameColour ?? '#333333';
+    const fr = this.parts.frame, cam = this.parts.camring;
+    fr.scale.set(1, 1, 1); cam.scale.set(1, 1, 1);
+    for (const m of [f, ring]) Object.assign(m, { metalness: 0, roughness: 0.55 });
+    f.color.set(base); ring.color.set(base);
+    plate.roughness = 0.62; plate.metalness = 0;
+    if (id === 'slim') {
+      plate.roughness = 0.22;
+      const c = new THREE.Color(base).lerp(new THREE.Color(this.screenColour ?? '#ffffff'), 0.55);
+      f.color.copy(c); ring.color.copy(c); f.roughness = ring.roughness = 0.25;
+      fr.scale.set(0.996, 0.998, 0.82); cam.scale.set(1, 1, 0.7);
+    } else if (id === 'tough') {
+      f.color.set('#1b1b1d'); ring.color.set('#1b1b1d'); f.roughness = ring.roughness = 0.85;
+      fr.scale.set(1.035, 1.018, 1.22); cam.scale.set(1.04, 1.04, 1.2);
+    } else if (id === 'luxe') {
+      for (const m of [f, ring]) { m.color.set('#c9a25c'); m.metalness = 1; m.roughness = 0.26; }
+      plate.roughness = 0.3;
+    }
+    for (const m of [plate, f, ring]) m.needsUpdate = true;
+    if (!this.running) this.render();
+  }
+
   async dress({ src, canvas, frame, body, screen }) {
     const image = canvas ?? (await loadImage(src));
     if (this.dead || !this.ready) return;
@@ -111,13 +137,15 @@ export class Stage {
     t.needsUpdate = true; t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8;
     const { plate, frame: f, ring, phone_body, lens_ring, phone_screen } = this.mats;
     plate.map?.dispose(); plate.map = t; plate.color.set('#ffffff'); plate.roughness = 0.62; plate.needsUpdate = true;
-    if (frame) { f.color.set(frame); ring.color.set(frame); }
+    if (frame) { this.frameColour = frame; f.color.set(frame); ring.color.set(frame); }
+    if (screen) this.screenColour = screen;
     if (body) { phone_body.color.set(body); lens_ring.color.set(body); }
     if (screen && this.lastScreen !== screen) {
       this.lastScreen = screen;
       const s = lockScreen(screen);
       phone_screen.emissiveMap?.dispose(); phone_screen.emissiveMap = s; phone_screen.emissive = new THREE.Color('#ffffff'); phone_screen.emissiveIntensity = 0.85; phone_screen.needsUpdate = true;
     }
+    if (this.style && this.style !== 'classic') this.setStyle(this.style);
     if (!this.running) this.render();
   }
 

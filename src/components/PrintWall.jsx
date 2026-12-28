@@ -4,7 +4,9 @@ import { Title } from './Title.jsx';
 import { useShop } from '../lib/shop.jsx';
 import { base, byId, thumb } from '../data/products.js';
 
-const printed = Object.values(base).filter((p) => p.art);
+// the calmer, grown-up prints lead; the rest fill in behind them
+const lead = ['carrara', 'leopard', 'nerogold', 'wavecheck', 'rosequartz', 'tortoise', 'pearl', 'fernline', 'terrazzo', 'retro', 'dot', 'stripe', 'checker', 'quilt'];
+const printed = lead.map((id) => base[id]).filter((p) => p?.art);
 
 const cols = 8;
 const columns = Array.from({ length: cols }, (_, c) => Array.from({ length: 5 }, (_, r) => printed[(c * 5 + r * 3 + c) % printed.length]));
