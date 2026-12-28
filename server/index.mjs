@@ -3,6 +3,7 @@ import { createReadStream, existsSync, statSync, writeFileSync } from 'node:fs';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { extname, join, normalize } from 'node:path';
 import { checkAddress } from './address.mjs';
+import { importProducts } from './import.mjs';
 import { CURRENCIES, UPLOADS, all, get, meta, now, run, setSetting, settingKeys, settings, tx } from './db.mjs';
 import { checkPassword, cookie, currentUser, dummy, hashPassword, makeSetup, readToken, setupOk, sha, startSession } from './auth.mjs';
 
@@ -397,6 +398,8 @@ on('GET', `${A}/export/subscribers.csv`, (r) => file(r, 'subscribers.csv', [['Em
 /* ---------- server ---------- */
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const serve = (res, root, path) => { const f = join(root, normalize(path).replace(/^(\.\.[/\\])+/, '')); if (!f.startsWith(root) || !existsSync(f) || !statSync(f).isFile()) return false; res.writeHead(200, { 'Content-Type': TYPES[extname(f)] ?? 'application/octet-stream', 'X-Content-Type-Options': 'nosniff' }); createReadStream(f).pipe(res); return true; };
+
+{ const r = importProducts(); if (r.added || r.updated || r.skipped.length) console.log('Product import:', JSON.stringify(r)); }
 
 createServer(async (req, res) => {
   let url, path;
