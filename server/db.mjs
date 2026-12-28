@@ -117,4 +117,18 @@ if (!meta.get('round3')) {
     meta.set('round3', now());
   });
 }
+// Round 3b: nine more grown-up prints; the knitwear and bauble holiday prints come off sale
+if (!meta.get('round3b')) {
+  const seed = JSON.parse(readFileSync(new URL('./seed.json', import.meta.url)));
+  tx(() => {
+    const first = (get('SELECT MIN(position) m FROM products').m ?? 0) - 20;
+    seed.products.filter((p) => ['toile', 'sagemarble', 'travertine', 'croc', 'zebra', 'cafedot', 'linen', 'dusk', 'bloom'].includes(p.id)).forEach((p, i) =>
+      run(`INSERT OR IGNORE INTO products(id,name,kind,collection,description,status,prices,sku,bg,frame,body,art,clear,builtin,position,created,updated) VALUES(?,?,?,?,?,'active',?,?,?,?,?,?,0,1,?,?,?)`,
+        p.id, p.name, p.kind, p.set, p.blurb, JSON.stringify(p.prices), `CQ-${p.id.toUpperCase()}`, p.bg, p.frame ?? null, p.body ?? null, p.art ?? null, first + 8 + i, now(), now()));
+    // keep the first eight new prints in front
+    seed.products.slice(0, 8).forEach((p, i) => run('UPDATE products SET position=? WHERE id=? AND builtin=1', first + i, p.id));
+    run("UPDATE products SET status='draft', updated=? WHERE id IN ('fairisle','bauble','pines','tartan') AND builtin=1", now());
+    meta.set('round3b', now());
+  });
+}
 export default db;

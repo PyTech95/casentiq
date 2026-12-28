@@ -155,6 +155,168 @@
    }
   },
   {
+   "id": "toile",
+   "name": "Blue Garden Toile",
+   "kind": "case",
+   "set": "Garden",
+   "bg": "#8a9bc4",
+   "frame": "#24345c",
+   "blurb": "Navy ink branches and small blossoms on cream, in the old toile style.",
+   "art": "toile",
+   "body": "#e6e9f0",
+   "prices": {
+    "USD": 17,
+    "GBP": 14,
+    "EUR": 16,
+    "AUD": 27,
+    "CAD": 24
+   }
+  },
+  {
+   "id": "sagemarble",
+   "name": "Sage Marble",
+   "kind": "case",
+   "set": "Marble",
+   "bg": "#9fb3a2",
+   "frame": "#7d9180",
+   "blurb": "Pale green stone with soft sage veins.",
+   "art": "sagemarble",
+   "body": "#dfe8e0",
+   "prices": {
+    "USD": 18,
+    "GBP": 14,
+    "EUR": 17,
+    "AUD": 29,
+    "CAD": 25
+   }
+  },
+  {
+   "id": "travertine",
+   "name": "Travertine",
+   "kind": "case",
+   "set": "Marble",
+   "bg": "#cdbb9f",
+   "frame": "#a8936f",
+   "blurb": "Warm sand stone with fine bands and pores, like a villa floor.",
+   "art": "travertine",
+   "body": "#e8dcc6",
+   "prices": {
+    "USD": 18,
+    "GBP": 14,
+    "EUR": 17,
+    "AUD": 29,
+    "CAD": 25
+   }
+  },
+  {
+   "id": "croc",
+   "name": "Forest Croc",
+   "kind": "case",
+   "set": "Marble",
+   "bg": "#2f5644",
+   "frame": "#0f1f17",
+   "blurb": "Embossed croc-style scales in deep forest green.",
+   "art": "croc",
+   "body": "#3a3a40",
+   "prices": {
+    "USD": 20,
+    "GBP": 16,
+    "EUR": 19,
+    "AUD": 32,
+    "CAD": 28
+   }
+  },
+  {
+   "id": "zebra",
+   "name": "Espresso Zebra",
+   "kind": "case",
+   "set": "Patterns",
+   "bg": "#8b6b52",
+   "frame": "#2b211b",
+   "blurb": "Bold zebra stripes in espresso on cream.",
+   "art": "zebra",
+   "body": "#f0e2c8",
+   "prices": {
+    "USD": 17,
+    "GBP": 14,
+    "EUR": 16,
+    "AUD": 27,
+    "CAD": 24
+   }
+  },
+  {
+   "id": "cafedot",
+   "name": "Café Dot",
+   "kind": "case",
+   "set": "Patterns",
+   "bg": "#e3c9b8",
+   "frame": "#b88f78",
+   "blurb": "Neat cream dots on latte pink.",
+   "art": "cafedot",
+   "body": "#f0e2c8",
+   "prices": {
+    "USD": 16,
+    "GBP": 13,
+    "EUR": 15,
+    "AUD": 26,
+    "CAD": 22
+   }
+  },
+  {
+   "id": "linen",
+   "name": "Olive Pinstripe",
+   "kind": "case",
+   "set": "Patterns",
+   "bg": "#9a9c78",
+   "frame": "#6b6f4e",
+   "blurb": "Fine olive stripes on woven oat linen.",
+   "art": "linen",
+   "body": "#e8dcc6",
+   "prices": {
+    "USD": 16,
+    "GBP": 13,
+    "EUR": 15,
+    "AUD": 26,
+    "CAD": 22
+   }
+  },
+  {
+   "id": "dusk",
+   "name": "Sunset Haze",
+   "kind": "case",
+   "set": "Patterns",
+   "bg": "#f0b6c4",
+   "frame": "#c9b3e0",
+   "blurb": "Peach, rose and lilac melting into each other, with a soft film grain.",
+   "art": "dusk",
+   "body": "#ddd6f2",
+   "prices": {
+    "USD": 16,
+    "GBP": 13,
+    "EUR": 15,
+    "AUD": 26,
+    "CAD": 22
+   }
+  },
+  {
+   "id": "bloom",
+   "name": "Watercolour Bloom",
+   "kind": "case",
+   "set": "Garden",
+   "bg": "#e9b8b0",
+   "frame": "#d99a95",
+   "blurb": "Loose watercolour flowers in blush, butter and sage.",
+   "art": "bloom",
+   "body": "#f3d6dc",
+   "prices": {
+    "USD": 17,
+    "GBP": 14,
+    "EUR": 16,
+    "AUD": 27,
+    "CAD": 24
+   }
+  },
+  {
    "id": "strawberry",
    "name": "Strawberry Gingham",
    "kind": "case",

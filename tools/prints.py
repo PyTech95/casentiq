@@ -115,6 +115,112 @@ def pearl():
     sheen = np.exp(-np.abs(np.sin((xx + yy) * 0.006 + n * 8)) * 6) * 0.35
     return mix(a, [255, 255, 255], sheen)
 
+
+def toile():
+    """navy line botanicals with small blossoms on cream, toile style"""
+    S = 2
+    im = Image.new('RGB', (W * S, H * S), '#f2ece0'); d = ImageDraw.Draw(im)
+    r = np.random.default_rng(81); ink = '#24345c'
+    for _ in range(34):
+        x0, y0 = r.uniform(-100, W + 100) * S, r.uniform(-100, H + 100) * S
+        ang = r.uniform(0, 2 * math.pi); length = r.uniform(380, 700) * S
+        pts = [(x0 + math.cos(ang + 0.5 * math.sin(t * 4)) * t * length, y0 + math.sin(ang + 0.5 * math.sin(t * 4)) * t * length) for t in np.linspace(0, 1, 40)]
+        d.line(pts, fill=ink, width=3 * S)
+        for t in np.linspace(0.1, 1, 6):
+            x, y = pts[min(39, int(t * 39))]
+            if r.random() < 0.45:
+                rr = r.uniform(16, 28) * S
+                for k in range(5):
+                    a = k * 2 * math.pi / 5 + r.uniform(0, 0.4)
+                    cx, cy = x + math.cos(a) * rr * 0.7, y + math.sin(a) * rr * 0.7
+                    d.ellipse([cx - rr * 0.5, cy - rr * 0.5, cx + rr * 0.5, cy + rr * 0.5], outline=ink, width=2 * S)
+                d.ellipse([x - rr * 0.2, y - rr * 0.2, x + rr * 0.2, y + rr * 0.2], fill=ink)
+            else:
+                a = r.uniform(0, 2 * math.pi); L = r.uniform(40, 70) * S
+                tip = (x + math.cos(a) * L, y + math.sin(a) * L)
+                mid1 = (x + math.cos(a + 0.35) * L * 0.6, y + math.sin(a + 0.35) * L * 0.6)
+                mid2 = (x + math.cos(a - 0.35) * L * 0.6, y + math.sin(a - 0.35) * L * 0.6)
+                d.line([(x, y), mid1, tip, mid2, (x, y)], fill=ink, width=2 * S)
+    return np.asarray(im.resize((W, H), Image.LANCZOS), np.float32)
+
+def zebra():
+    n = noise(420, 91, 3); m = noise(140, 92, 2)
+    v = np.sin(xx * 0.018 + yy * 0.004 + n * 9 + m * 2.2)
+    t = np.clip((v - 0.15) * 6, 0, 1)
+    return mix(hexc('#efe6d6'), hexc('#2b211b'), t)
+
+def bloom():
+    """soft watercolour blooms in blush, butter and sage"""
+    img = np.zeros((H, W, 3), np.float32) + hexc('#f6f0e8')
+    r = np.random.default_rng(101)
+    for col in ('#e9b8b0', '#efd9a2', '#b9c7a8', '#d99a95'):
+        lay = Image.new('L', (W // 2, H // 2), 0); d = ImageDraw.Draw(lay)
+        for _ in range(24):
+            x, y = r.random(2) * [W // 2, H // 2]; rr = r.uniform(18, 34)
+            for k in range(6):
+                a = k * math.pi / 3 + r.uniform(0, 0.3)
+                cx, cy = x + math.cos(a) * rr * 0.75, y + math.sin(a) * rr * 0.75
+                d.ellipse([cx - rr * 0.55, cy - rr * 0.55, cx + rr * 0.55, cy + rr * 0.55], fill=200)
+        lay = lay.filter(ImageFilter.GaussianBlur(1.6)).resize((W, H), Image.BICUBIC)
+        m = np.asarray(lay, np.float32) / 255 * (0.75 + noise(200, r.integers(1000), 3) * 0.4)
+        img = mix(img, hexc(col), np.clip(m, 0, 0.9))
+    for _ in range(40):
+        pass
+    return img
+
+def dusk():
+    t = np.clip(yy / H + (noise(700, 111, 2) - 0.5) * 0.25, 0, 1)
+    stops = [(0, '#f3c6b8'), (0.45, '#f0b6c4'), (0.75, '#c9b3e0'), (1, '#9fa8d8')]
+    img = np.zeros((H, W, 3), np.float32)
+    for (a, ca), (b, cb) in zip(stops, stops[1:]):
+        k = np.clip((t - a) / (b - a), 0, 1); sel = (t >= a) & (t <= b)
+        img[sel] = mix(hexc(ca), hexc(cb), k)[sel]
+    grain = np.random.default_rng(112).normal(0, 6, (H, W, 1))
+    return img + grain
+
+def travertine():
+    n = noise(300, 121, 4)
+    bands = np.sin(yy * 0.035 + n * 6) * 0.5 + 0.5
+    img = mix(hexc('#e7dccb'), hexc('#cdbb9f'), bands * 0.7)
+    r = np.random.default_rng(122)
+    pores = Image.new('L', (W, H), 0); d = ImageDraw.Draw(pores)
+    for _ in range(900):
+        x, y = r.random(2) * [W, H]; w = r.uniform(3, 18); h = r.uniform(1.5, 4)
+        d.ellipse([x - w, y - h, x + w, y + h], fill=255)
+    p = np.asarray(pores.filter(ImageFilter.GaussianBlur(1)), np.float32) / 255
+    return mix(img, hexc('#a8936f'), p * 0.55)
+
+def cafedot():
+    im = Image.new('RGB', (W * 2, H * 2), '#e3c9b8'); d = ImageDraw.Draw(im)
+    step = 96
+    for j, y in enumerate(range(0, H * 2 + step, step)):
+        for x in range((j % 2) * step // 2, W * 2 + step, step):
+            d.ellipse([x - 17, y - 17, x + 17, y + 17], fill='#fffaf4')
+    return np.asarray(im.resize((W, H), Image.LANCZOS), np.float32) * (0.96 + noise(500, 131, 2)[..., None] * 0.08)
+
+def croc():
+    """embossed croc-leather scales in deep forest green"""
+    r = np.random.default_rng(141)
+    pts = np.stack([r.random(420) * W, r.random(420) * H], 1)
+    gy, gx = np.mgrid[0:H:2, 0:W:2]
+    from numpy.linalg import norm
+    best = np.full(gx.shape, 1e9); second = np.full(gx.shape, 1e9)
+    for px, py in pts:
+        dd = np.hypot((gx - px) * 1.0, (gy - py) * 1.4)
+        second = np.where(dd < best, best, np.minimum(second, dd)); best = np.minimum(best, dd)
+    edge = np.clip((second - best) / 10, 0, 1)
+    e = np.asarray(Image.fromarray((edge * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC), np.float32) / 255
+    shade = np.asarray(Image.fromarray((np.clip(best / 30, 0, 1) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC), np.float32) / 255
+    base = mix(hexc('#1f3b2e'), hexc('#2f5644'), 1 - shade)
+    return mix(hexc('#0f1f17'), base, e)
+
+def linen():
+    """thin olive pinstripes on woven oat"""
+    weave = noise(6, 151, 2) * 0.5 + noise(3, 152, 1) * 0.5
+    img = mix(hexc('#ebe3d3'), hexc('#d8cdb7'), weave)
+    stripe = ((xx % 46) < 5).astype(np.float32)
+    return mix(img, hexc('#6b6f4e'), stripe * 0.85)
+
 PRINTS = {
     'carrara': lambda: marble('#efede8', '#8c8f94', '#c3c5c8', 1),
     'nerogold': lambda: marble('#151515', '#c9a25a', '#4a4239', 3, angle=0.7, warp=10),
@@ -124,6 +230,15 @@ PRINTS = {
     'wavecheck': wavecheck,
     'fernline': leaves,
     'pearl': pearl,
+    'toile': toile,
+    'sagemarble': lambda: marble('#dfe5dc', '#7d9180', '#b5c2b4', 9, angle=0.6, sharp=9),
+    'zebra': zebra,
+    'bloom': bloom,
+    'dusk': dusk,
+    'travertine': travertine,
+    'cafedot': cafedot,
+    'croc': croc,
+    'linen': lambda: linen(),
 }
 
 if __name__ == '__main__':
