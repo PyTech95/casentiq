@@ -67,18 +67,48 @@ def heart(d, x, y, s, col, rot=0.0):
     d.polygon(pts, fill=col)
 
 # ---------- marble and stone ----------
-def emerald(): return marble('#163f31', '#e9e3cf', '#5f8a72', 31, angle=0.9, sharp=8)
-def ivoryvein(): return marble('#f1ece2', '#a89573', '#cfc6b4', 41, angle=1.25, freq=0.008, warp=6, sharp=5)
-def merlot(): return marble('#4a1420', '#d9b7a6', '#7d2a3a', 51, angle=0.55, sharp=9)
+def turb(scale, seed, oct=6):
+    r=np.random.default_rng(seed); out=np.zeros((H,W),np.float32); amp=1; tot=0
+    for o in range(oct):
+        gw,gh=max(2,int(W/scale*2**o)),max(2,int(H/scale*2**o))
+        g=np.asarray(Image.fromarray((r.random((gh,gw))*255).astype(np.uint8)).resize((W,H),Image.BICUBIC),np.float32)/255
+        out+=np.abs(g-.5)*2*amp; tot+=amp; amp*=0.5
+    return out/tot
+def stone(base, base2, vein, seed, angle=0.8, k=0.0075, T=4.5, p=0.35, strength=0.95, accent=None, dark=False):
+    t = turb(520, seed, 6)
+    u = (xx*math.cos(angle)+yy*math.sin(angle))*k + t*T
+    v = np.abs(np.sin(u))                       # 0 at vein
+    veins = 1 - np.clip(v / 0.5, 0, 1) ** p     # broad soft falloff with a sharp core
+    core = 1 - np.clip(v / 0.05, 0, 1)
+    t2 = turb(220, seed+3, 5)
+    u2 = (xx*math.cos(angle-0.7)+yy*math.sin(angle-0.7))*k*2.2 + t2*T*1.4
+    hair = (1 - np.clip(np.abs(np.sin(u2))/0.03,0,1)) * (noise(400, seed+4, 3) > .5)
+    cloud = noise(800, seed+5, 6)
+    img = mix(hexc(base), hexc(base2), np.clip(cloud*1.4-.25,0,1))
+    img = mix(img, hexc(vein), np.clip(veins*0.55*strength,0,1))
+    img = mix(img, hexc(vein), np.clip(core*strength,0,1))
+    img = mix(img, hexc(vein), hair*0.5)
+    if accent: img = mix(img, hexc(accent), core * (noise(150, seed+6, 3) > .55) * 0.9)
+    return img * (0.975 + noise(30, seed+7, 3)[...,None]*0.05)
+
+def emerald(): return stone('#0d3527','#1f5c45','#e7dfc8', 31, angle=0.95, p=0.55, strength=0.85)
+def ivoryvein(): return stone('#f4efe7','#e2d9cb','#9a8b74', 41, angle=1.15, p=0.7, strength=0.8, accent='#b8935a')
+def merlot(): return stone('#3b0e18','#5a1a28','#dcb8a6', 51, angle=0.55, p=0.6, strength=0.8)
 
 def walnut():
-    n = noise(160, 61, 4); m = noise(40, 62, 3)
-    knots = np.zeros((H, W), np.float32); r = np.random.default_rng(63)
-    for _ in range(14):
-        cx, cy, rad = r.uniform(0, W), r.uniform(0, H), r.uniform(40, 120)
-        knots += np.exp(-((xx - cx) ** 2 + (yy - cy) ** 2) / (2 * rad ** 2)) * r.uniform(4, 9)
-    rings = np.sin(n * 26 + knots * 3 + m * 3) * 0.5 + 0.5
-    return ramp(np.clip(rings * 0.8 + m * 0.3, 0, 1), [(0, '#3a2112'), (0.45, '#6e4325'), (0.8, '#9b6a3e'), (1, '#c08f5c')])
+    r = np.random.default_rng(63)
+    t = turb(300, 61, 6)
+    eyes = np.zeros((H, W), np.float32)
+    for _ in range(90):
+        cx, cy, rad = r.uniform(0, W), r.uniform(0, H), r.uniform(10, 45)
+        eyes += np.exp(-((xx - cx) ** 2 + (yy - cy) ** 2) / (2 * rad ** 2))
+    fib = np.sin(yy * 0.05 + t * 14 + eyes * 6) * 0.5 + 0.5
+    fine = np.sin(yy * 0.4 + t * 40) * 0.5 + 0.5
+    v = np.clip(fib * 0.65 + fine * 0.15 + noise(90, 64, 4) * 0.35 - eyes * 0.35, 0, 1)
+    img = ramp(v, [(0, '#2a160b'), (0.35, '#5a3520'), (0.65, '#8a5a34'), (0.85, '#b07a48'), (1, '#c99a66')])
+    dots = (np.clip(eyes - 0.75, 0, 1) * 3)
+    img = mix(img, hexc('#1a0d06'), np.clip(dots, 0, 0.85))
+    return img * (0.95 + noise(6, 65, 2)[..., None] * 0.08)
 
 # ---------- garden ----------
 def midnightpeony():
@@ -165,18 +195,25 @@ def stripes(cols, widths, angle=0.0):
     idx = np.zeros((H, W), np.int32); m = u % total; acc = 0
     for k, w in enumerate(widths): idx[(m >= acc) & (m < acc + w)] = k; acc += w
     pal = np.array([hexc(c) for c in cols], np.float32)
-    return pal[idx] * (0.97 + noise(300, 5, 2)[..., None] * 0.06)
+    return pal[idx] * weave()
 
 def icecream(): return stripes(['#f4c6cc', '#f7eee2', '#7b4a34', '#f7eee2'], [90, 26, 60, 26])
 def burgundystripe(): return stripes(['#f3ece2', '#6d1a2a'], [60, 34])
 def sundaystripe(): return stripes(['#fbfaf6', '#c9d6e6'], [44, 44])
+
+WEAVE = None
+def weave():
+    global WEAVE
+    if WEAVE is None:
+        a = (np.sin(xx * 1.9) * np.sin(yy * 1.9) * 0.5 + 0.5); WEAVE = (0.9 + a * 0.1 + (noise(5, 3, 2) - .5) * 0.08)[..., None]
+    return WEAVE
 
 def gingham(bg, c1, c2, size):
     a = ((xx // size) % 2).astype(np.float32); b = ((yy // size) % 2).astype(np.float32)
     w = hexc(bg); img = np.zeros((H, W, 3), np.float32) + w
     img = mix(img, hexc(c1), a * 0.55 + b * 0.55 - a * b * 0.1 * 0)
     img = mix(img, hexc(c2), a * b)
-    return img * (0.97 + noise(8, 9, 2)[..., None] * 0.06)
+    return img * weave()
 
 def blackgingham(): return gingham('#f3ecdf', '#8a857c', '#1d1b19', 64)
 def bluegingham(): return gingham('#f7f7f4', '#9db6d9', '#3e66a8', 58)
@@ -191,7 +228,7 @@ def heritageplaid():
         base = mix(base, hexc('#d9b45a'), band(u, 260, 200, 8) * 0.8)
         base = mix(base, hexc('#f1e9d8'), band(u, 130, 60, 4) * 0.5)
     twill = (((xx + yy) // 4) % 2).astype(np.float32)
-    return base * (0.93 + twill[..., None] * 0.07)
+    return base * (0.93 + twill[..., None] * 0.07) * weave()
 
 def littlehearts():
     im, d = canvas('#f7efe6'); s = 120 * S

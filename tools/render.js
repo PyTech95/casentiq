@@ -7,6 +7,8 @@ import { art, base } from '../src/data/products.js';
 
 const POSES = {
   back: { rest: [0.1, -0.3, 0.05], fit: 19.4, explode: 0 },
+  flat: { rest: [0.03, -0.16, 0.15], fit: 20.2, explode: 0 },
+  turn: { rest: [0.14, -0.62, -0.06], fit: 19.8, explode: 0 },
   angle: { rest: [0.08, -0.78, 0.12], fit: 19.6, explode: 0 },
   side: { rest: [0.04, -1.28, 0.02], fit: 19.2, explode: 0 },
   front: { rest: [0.06, Math.PI + 0.3, -0.03], fit: 19.6, explode: 0 },
