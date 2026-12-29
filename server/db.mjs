@@ -163,4 +163,23 @@ if (!meta.get('round5')) {
     meta.set('round5', now());
   });
 }
+
+// Round 6 (29 Dec 2026): the shop's thirty products are replaced by the thirty in Rajeev's
+// Casentiq_30_Original_Products sheet (seed.json). Every other product is deleted, after a full copy of
+// the database is saved beside it. Orders, customers and the waiting list are kept.
+if (!meta.get('round6')) {
+  const seed = JSON.parse(readFileSync(new URL('./seed.json', import.meta.url)));
+  const keep = seed.products.map((p) => p.id), marks = keep.map(() => '?').join(',');
+  if (get(`SELECT COUNT(*) n FROM products WHERE id NOT IN (${marks})`, ...keep).n) db.exec(`VACUUM INTO '${join(DATA_DIR, `store-before-round6-${Date.now()}.db`).replace(/'/g, "''")}'`);
+  tx(() => {
+    run(`DELETE FROM products WHERE id NOT IN (${marks})`, ...keep);
+    for (const c of seed.collections) if (!get('SELECT 1 FROM collections WHERE name=?', c)) run('INSERT INTO collections(name,position) VALUES(?,?)', c, 99);
+    seed.products.forEach((p, i) => run(`INSERT OR IGNORE INTO products(id,name,kind,collection,description,status,prices,sku,bg,frame,body,art,clear,builtin,position,created,updated) VALUES(?,?,?,?,?,'active',?,?,?,?,?,?,0,1,?,?,?)`,
+      p.id, p.name, p.kind, p.set, p.blurb, JSON.stringify(p.prices), p.id.toUpperCase(), p.bg, p.frame ?? null, p.body ?? null, p.art ?? null, i, now(), now()));
+    keep.forEach((id, i) => run('UPDATE products SET position=? WHERE id=?', i, id));
+    run('DELETE FROM collections WHERE name NOT IN (SELECT DISTINCT collection FROM products)');
+    seed.collections.forEach((c, i) => run('UPDATE collections SET position=? WHERE name=?', i, c));
+    meta.set('round6', now());
+  });
+}
 export default db;

@@ -5,7 +5,7 @@ import { useShop } from '../lib/shop.jsx';
 import { base, byId, thumb } from '../data/products.js';
 
 // the calmer, grown-up prints lead; the rest fill in behind them
-const lead = ['emerald', 'ivoryvein', 'merlot', 'walnut', 'midnightpeony', 'rosegarden', 'bluelace', 'paintedmeadow', 'blondetortoise', 'fawnspot', 'blackgingham', 'icecream', 'burgundystripe', 'swanlake', 'heritageplaid', 'starlit'];
+const lead = ['ctq-midnight-herbarium', 'ctq-alpine-etch', 'ctq-ocean-glaze', 'ctq-crimson-poppy', 'ctq-copper-dunes', 'ctq-cobalt-porcelain', 'ctq-lagoon-leaves', 'ctq-orchid-veil', 'ctq-cherry-postcard', 'ctq-night-constellation', 'ctq-rosewood-grain', 'ctq-citrus-market', 'ctq-paper-cranes', 'ctq-wildflower-field', 'ctq-violet-static', 'ctq-monarch-trail'];
 const printed = lead.map((id) => base[id]).filter((p) => p?.art);
 
 const cols = 8;

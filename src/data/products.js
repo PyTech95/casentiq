@@ -32,9 +32,9 @@ export let online = false;
 
 /** Pictures of a product, in order: the ones uploaded in the admin panel, or the launch photos */
 const VIEWS = ['a', 'b', 'c', 'd'];
-/** Launch photos, 4 per product: back, phone colours, back and front, close-up */
-export const SHOT_VIEWS = ['a', 'e', 'f', 'j'];
-export const SHOT_NAMES = ['Back', 'Phone colours', 'Back and front', 'Close-up'];
+/** Launch photos, 4 per product, from the product sheet: main back, angled back, front and back, edge and ports */
+export const SHOT_VIEWS = ['a', 'b', 'c', 'd'];
+export const SHOT_NAMES = ['Back', 'Angled back', 'Front and back', 'Edge and ports'];
 export const gallery = (id) => {
   const p = byId[id];
   const uploaded = VIEWS.map((v) => p?.[v]).filter(Boolean);

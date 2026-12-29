@@ -6,7 +6,7 @@ import { useShop } from '../lib/shop.jsx';
 import { art, base, byId, products, shot, thumb } from '../data/products.js';
 import { reduced } from '../lib/hooks.js';
 
-const wanted = { emerald: 'side', rosegarden: 'look', merlot: 'mood', blondetortoise: 'story', bluelace: 'glow', midnightpeony: 'era', blackgingham: 'view' };
+const wanted = { 'ctq-lagoon-leaves': 'side', 'ctq-cherry-postcard': 'look', 'ctq-crimson-poppy': 'mood', 'ctq-midnight-herbarium': 'story', 'ctq-ocean-glaze': 'glow', 'ctq-copper-dunes': 'era', 'ctq-atelier-grid': 'view' };
 const onSale = Object.keys(wanted).filter((id) => byId[id]);
 // if every one of these has been taken off sale, keep the pictures and leave out the buy button
 const line = (onSale.length ? onSale : Object.keys(wanted)).map((id) => ({ ...base[id], ...byId[id], art: id }));

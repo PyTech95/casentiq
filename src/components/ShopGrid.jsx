@@ -52,7 +52,7 @@ export default function ShopGrid() {
 }
 
 // three cases fanned out on a dark band, with the phone picker beside them
-const TRIO = ['emerald', 'rosegarden', 'blondetortoise'];
+const TRIO = ['ctq-midnight-herbarium', 'ctq-cherry-postcard', 'ctq-ocean-glaze'];
 function Trio({ device }) {
   const { setSheet } = useShop();
   const list = TRIO.filter((id) => shot(id));
@@ -60,7 +60,7 @@ function Trio({ device }) {
     <div className="trio">
       <div className="trio-copy">
         <h2>Cases as considered as the phone inside</h2>
-        <p>Slim, drop-tested protection in marble, florals, gingham and more. Made for iPhone, Samsung Galaxy and Google Pixel.</p>
+        <p>Slim, drop-tested protection in botanicals, landscapes, geometric prints and more. Made for iPhone, Samsung Galaxy and Google Pixel.</p>
         <label className="trio-pick" htmlFor="device"><span>Shopping for</span><span className="device-pick"><span aria-hidden="true">{device}</span><DeviceSelect id="device" /></span></label>
       </div>
       <div className="trio-stage" aria-hidden="true">
@@ -80,7 +80,7 @@ function PickTile({ n }) {
   return (
     <motion.button className={`tile pick ${fit}`} style={{ '--wide': left(4), '--mid': left(3) }} onClick={any} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <span className="tile-text"><strong>Can’t choose?</strong><span>Let chance pick one of the {products.length}.</span><em className="btn">Pick for me</em></span>
-      <span className="pick-fan" aria-hidden="true">{['merlot', 'bluelace', 'walnut'].map((id) => <img key={id} src={shot(id)} alt="" loading="lazy" />)}</span>
+      <span className="pick-fan" aria-hidden="true">{['ctq-copper-dunes', 'ctq-cobalt-porcelain', 'ctq-rosewood-grain'].map((id) => <img key={id} src={shot(id)} alt="" loading="lazy" />)}</span>
     </motion.button>
   );
 }
@@ -89,7 +89,7 @@ function StudioTile() {
   return (
     <motion.a href="#studio" className="tile" layout="position" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <span className="tile-text"><strong>Put your name or photo on it</strong><span>Pick a print and add a name, or upload your own photo or design. See it on the case in 3D.</span><em className="btn light">Start designing</em></span>
-      <img src={shot('ditsyblush', 'b')} alt="" loading="lazy" />
+      <img src={shot('ctq-wildflower-field', 'b')} alt="" loading="lazy" />
     </motion.a>
   );
 }

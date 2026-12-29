@@ -10,8 +10,8 @@ const parts = [
   { name: 'Magnet ring', text: 'Lines itself up with magnetic chargers and car mounts.', at: ['magnets', 2.0, -3.6, 0.1] },
   { name: 'Grip frame', text: 'A softer outer frame with ridges where your fingers sit.', at: ['frame', -4.1, 1.5, 0.5] },
 ];
-const p = base.paintedmeadow;
-const look = { src: art(p.art), frame: '#2f5aa8', body: p.body, screen: '#e6e9f0' };
+const p = base['ctq-orchid-veil'];
+const look = { src: art(p.art), frame: '#1c1c1e', body: p.body, screen: '#e6e9f0' };
 const lerp = (a, b, t) => a + (b - a) * t;
 
 export default function Inside() {
@@ -49,7 +49,7 @@ export default function Inside() {
             ))}
           </ol>
         </div>
-        <CaseStage ref={view} className="inside-stage" look={look} still={shot('paintedmeadow')} onFrame={onFrame} options={{ fit: 20, sway: 0.5 }} label="A case separating into its layers as you scroll: camera ring, printed shell, magnet ring, grip frame and phone.">
+        <CaseStage ref={view} className="inside-stage" look={look} still={shot('ctq-orchid-veil')} onFrame={onFrame} options={{ fit: 20, sway: 0.5 }} label="A case separating into its layers as you scroll: camera ring, printed shell, magnet ring, grip frame and phone.">
           {parts.map((q, i) => (
             <span key={q.name} className="tag" data-on={i === active || undefined} ref={(el) => (tags.current[i] = el)} aria-hidden="true"><i /><b>{q.name}</b></span>
           ))}
