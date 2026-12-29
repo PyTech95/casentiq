@@ -30,8 +30,6 @@ export default function Header() {
   }, []);
   const links = [
     ['Cases', () => goShop('All')],
-    ['Wallets', () => goShop('Wallets')],
-    ['Screen protectors', () => goShop('Screen protectors')],
     ['Design your own', () => { setPanel(null); requestAnimationFrame(() => document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth' })); }],
   ];
   const open = panel === 'menu';

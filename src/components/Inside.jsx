@@ -7,11 +7,11 @@ import { art, base, shot } from '../data/products.js';
 const parts = [
   { name: 'Camera ring', text: 'Stands taller than the lenses, so a phone laid on its back rests on the ring.', at: ['camring', 3.4, 4.0, 1.4] },
   { name: 'Printed shell', text: 'The print carries on over the edges. No white border where the picture stops.', at: ['plate', 3.8, -5.6, 1.3] },
-  { name: 'Magnet ring', text: 'Lines itself up with magnetic chargers, car mounts and our wallets.', at: ['magnets', 2.0, -3.6, 0.1] },
+  { name: 'Magnet ring', text: 'Lines itself up with magnetic chargers and car mounts.', at: ['magnets', 2.0, -3.6, 0.1] },
   { name: 'Grip frame', text: 'A softer outer frame with ridges where your fingers sit.', at: ['frame', -4.1, 1.5, 0.5] },
 ];
-const p = base.poppy;
-const look = { src: art(p.art), frame: '#ffb52e', body: p.body, screen: '#ffb59d' };
+const p = base.paintedmeadow;
+const look = { src: art(p.art), frame: '#2f5aa8', body: p.body, screen: '#e6e9f0' };
 const lerp = (a, b, t) => a + (b - a) * t;
 
 export default function Inside() {
@@ -49,7 +49,7 @@ export default function Inside() {
             ))}
           </ol>
         </div>
-        <CaseStage ref={view} className="inside-stage" look={look} still={shot('poppy')} onFrame={onFrame} options={{ fit: 20, sway: 0.5 }} label="A case separating into its layers as you scroll: camera ring, printed shell, magnet ring, grip frame and phone.">
+        <CaseStage ref={view} className="inside-stage" look={look} still={shot('paintedmeadow')} onFrame={onFrame} options={{ fit: 20, sway: 0.5 }} label="A case separating into its layers as you scroll: camera ring, printed shell, magnet ring, grip frame and phone.">
           {parts.map((q, i) => (
             <span key={q.name} className="tag" data-on={i === active || undefined} ref={(el) => (tags.current[i] = el)} aria-hidden="true"><i /><b>{q.name}</b></span>
           ))}

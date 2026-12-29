@@ -90,13 +90,13 @@ function SearchPanel() {
   useEffect(() => { input.current?.focus({ preventScroll: true }); }, []);
   const hits = useMemo(() => {
     const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean).map((w) => (w.length > 3 ? w.replace(/(ies|es|y|s)$/, '') : w)); // daisy finds daisies
-    return words.length ? products.filter((p) => words.every((w) => `${p.name} ${p.set} ${p.kind} ${p.blurb}`.toLowerCase().includes(w))) : products.filter((p) => ['carrara', 'tortoise', 'w-stripe', 'leopard', 'rosequartz', 'nerogold'].includes(p.id));
+    return words.length ? products.filter((p) => words.every((w) => `${p.name} ${p.set} ${p.kind} ${p.blurb}`.toLowerCase().includes(w))) : products.filter((p) => ['emerald', 'blondetortoise', 'rosegarden', 'blackgingham', 'merlot', 'swanlake'].includes(p.id));
   }, [q]);
   return (
     <div className="over">
       <Scrim onClick={close} />
       <motion.div className="search" role="dialog" aria-modal="true" aria-label="Search" tabIndex={-1} ref={ref} initial={{ y: '-100%' }} animate={{ y: 0 }} exit={{ y: '-100%' }} transition={{ duration: 0.42, ease }}>
-        <div className="search-bar"><Search /><input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Try daisy, holiday or wallet" aria-label="Search products" /><button className="icon" aria-label="Close search" onClick={close}><Close /></button></div>
+        <div className="search-bar"><Search /><input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Try marble, rose or gingham" aria-label="Search products" /><button className="icon" aria-label="Close search" onClick={close}><Close /></button></div>
         {hits.length ? (
           <ul className="hits">{hits.slice(0, 12).map((p) => <li key={p.id}><button onClick={() => { close(); setSheet(p.id); }}><span style={{ background: p.bg }}><img src={shot(p.id)} alt="" /></span><strong>{p.name}</strong><span className="price">{price(p.prices)}</span></button></li>)}</ul>
         ) : <p className="nohits">No match for “{q}”. Try a colour, a flower or a season.</p>}

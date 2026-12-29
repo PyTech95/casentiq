@@ -9,7 +9,7 @@ import { art, base as byId, shot, store, thumb } from '../data/products.js';
 import { Dice } from './Icons.jsx';
 import { useNear } from '../lib/hooks.js';
 
-const prints = ['checker', 'daisy', 'celestial', 'lemon', 'ribbon', 'cat', 'stripe', 'quilt', 'moth', 'mushroom'];
+const prints = ['blackgingham', 'ditsyblush', 'starlit', 'butter', 'rosebud', 'swanlake', 'sundaystripe', 'bluegingham', 'midnightpeony', 'littlehearts'];
 const frames = [['Ink', '#1c1c21'], ['Chalk', '#f3f3f6'], ['Stone', '#c9c2b6'], ['Sage', '#8fa08a'], ['Blush', '#d9a7a7'], ['Navy', '#2b3550'], ['Gold', '#b08d57']];
 const inks = [['White', '#ffffff'], ['Ink', '#1c1c21'], ['Gold', '#b08d57'], ['Blush', '#e9b8b8'], ['Navy', '#2b3550']];
 const grounds = [['White', '#ffffff'], ['Stone', '#ece6dc'], ['Blush', '#f3dcdc'], ['Sage', '#dbe5d6'], ['Sky', '#d9e4f2'], ['Black', '#1c1c21']];
@@ -87,7 +87,7 @@ const any = (list, not) => { const l = list.filter((x) => x !== not); return l[M
 
 export default function Studio() {
   const { add, price, say } = useShop();
-  const [d, setD] = useState({ mode: 'name', print: 'checker', frame: '#1c1c21', name: 'Mia', face: faces[0], ink: '#ffffff', way: 'across', pic: null, file: null, zoom: 1, dx: 0, dy: 0, ground: '#ffffff', layout: 'centre' });
+  const [d, setD] = useState({ mode: 'name', print: 'blackgingham', frame: '#1c1c21', name: 'Mia', face: faces[0], ink: '#ffffff', way: 'across', pic: null, file: null, zoom: 1, dx: 0, dy: 0, ground: '#ffffff', layout: 'centre' });
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');

@@ -145,4 +145,19 @@ if (!meta.get('round4')) {
     meta.set('round4', now());
   });
 }
+// Round 5 (29 Dec 2026): the shop keeps only the thirty round-4 prints. Every other product is deleted,
+// after a full copy of the database is saved beside it. Orders, customers and the waiting list are kept.
+if (!meta.get('round5')) {
+  const seed = JSON.parse(readFileSync(new URL('./seed.json', import.meta.url)));
+  const keep = seed.products.map((p) => p.id);
+  const old = get(`SELECT COUNT(*) n FROM products WHERE id NOT IN (${keep.map(() => '?').join(',')})`, ...keep).n;
+  if (old) db.exec(`VACUUM INTO '${join(DATA_DIR, `store-before-round5-${Date.now()}.db`).replace(/'/g, "''")}'`);
+  tx(() => {
+    run(`DELETE FROM products WHERE id NOT IN (${keep.map(() => '?').join(',')})`, ...keep);
+    keep.forEach((id, i) => run('UPDATE products SET position=? WHERE id=?', i, id));
+    run('DELETE FROM collections WHERE name NOT IN (SELECT DISTINCT collection FROM products)');
+    seed.collections.forEach((c, i) => run('UPDATE collections SET position=? WHERE name=?', i, c));
+    meta.set('round5', now());
+  });
+}
 export default db;

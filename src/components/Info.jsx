@@ -39,7 +39,7 @@ function Size() {
           </table>
         </section>
       ))}
-      <p className="small-print">Sizes are height × width × depth. A case adds about 2.6 mm in height, 2.4 mm in width and 2.6 mm in depth. Magnetic wallets fit every case and every phone with a magnet ring.</p>
+      <p className="small-print">Sizes are height × width × depth. A case adds about 2.6 mm in height, 2.4 mm in width and 2.6 mm in depth.</p>
     </>
   );
 }
@@ -68,7 +68,6 @@ function Returns() {
         <div><dt>Change of mind</dt><dd>Send it back within {days} days of delivery, unused and in its box, and we refund the price of the item.</dd></div>
         <div><dt>Damaged or wrong item</dt><dd>Tell us within 48 hours of delivery with a photo, and we send a new one free or refund you in full.</dd></div>
         <div><dt>Design-your-own cases</dt><dd>These are made just for you, so they can only be returned if they arrive damaged or with a print fault.</dd></div>
-        <div><dt>Screen protectors</dt><dd>Can be returned if the pack is unopened.</dd></div>
         <div><dt>Refunds</dt><dd>Paid back to the way you paid within 5 to 7 working days of the return reaching us.</dd></div>
       </dl>
       <p className="policy">To start a return, send us a message with your order number. We reply within one working day.</p>
@@ -82,7 +81,7 @@ function Offers() {
   return (
     <>
       <ul className="offer-list">{offerLines(currency).map((l) => <li key={l}>{l}</li>)}</ul>
-      <p className="policy">Multi-buy savings work across everything in the bag: cases, wallets, screen protectors and design-your-own cases. They come off automatically at checkout. If you also have a discount code, the bigger saving is used.</p>
+      <p className="policy">Multi-buy savings work across everything in the bag: printed cases and design-your-own cases. They come off automatically at checkout. If you also have a discount code, the bigger saving is used.</p>
     </>
   );
 }

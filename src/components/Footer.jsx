@@ -14,7 +14,7 @@ const icons = {
 };
 const feats = [
   ['drop', 'Drop protection', 'Air-cushion corners and a raised bezel protect screen and lenses.'],
-  ['mag', 'MagSafe ready', 'Strong built-in magnets for chargers, wallets and car mounts.'],
+  ['mag', 'MagSafe ready', 'Strong built-in magnets for chargers and car mounts.'],
   ['lip', 'Slim, precise fit', 'Cut for each model, with clicky buttons and open ports.'],
   ['truck', 'Fast local shipping', 'Dispatched promptly, with reliable tracking on every order.'],
 ];
