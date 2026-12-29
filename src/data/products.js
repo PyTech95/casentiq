@@ -1,6 +1,7 @@
 // The shop's catalogue. It comes from the admin panel (/api/store); the list that ships
 // with the code is only used when the server cannot be reached, such as in a static preview.
 import seed from '../../server/seed.json';
+import photoBg from './photo-bg.json';
 
 // The store wears quiet colours: every product colour is mixed most of the way into warm stone
 const STONE = [243, 240, 235];
@@ -9,7 +10,9 @@ export const tone = (hex, keep = 0.22) => {
   const c = [1, 3, 5].map((i, k) => Math.round(parseInt(hex.slice(i, i + 2), 16) * keep + STONE[k] * (1 - keep)));
   return `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 };
-const calm = (p) => ({ ...p, hue: p.bg, bg: tone(p.bg) });
+/** The white studio backdrop of each product's own photos: cards and the photo area use it, so the photos have no edge */
+const wells = photoBg;
+const calm = (p) => ({ ...p, hue: p.bg, bg: tone(p.bg), well: wells[p.id]?.bg ?? tone(p.bg), views: wells[p.id]?.names });
 
 const shots = import.meta.glob('../assets/shots/*.webp', { eager: true, import: 'default' });
 const arts = import.meta.glob('../assets/art/*.webp', { eager: true, import: 'default' });
@@ -32,8 +35,8 @@ export let online = false;
 
 /** Pictures of a product, in order: the ones uploaded in the admin panel, or the launch photos */
 const VIEWS = ['a', 'b', 'c', 'd'];
-/** Launch photos, 4 per product, from the product sheet: main back, angled back, front and back, edge and ports */
-export const SHOT_VIEWS = ['a', 'b', 'c', 'd'];
+/** Launch photos from the product sheet, 4 per product (5 for Polka Dot Flower Pots). A product can name its own views in photo-bg.json */
+export const SHOT_VIEWS = ['a', 'b', 'c', 'd', 'e'];
 export const SHOT_NAMES = ['Back', 'Angled back', 'Front and back', 'Edge and ports'];
 export const gallery = (id) => {
   const p = byId[id];

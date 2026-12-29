@@ -577,6 +577,25 @@
     "AUD": 44.95,
     "CAD": 39.95
    }
+  },
+  {
+   "id": "ctq-polka-dot-flower-pots",
+   "name": "Polka Dot Flower Pots",
+   "kind": "case",
+   "set": "Playful Studio",
+   "bg": "#F3EADB",
+   "frame": "#22305e",
+   "body": "#c9ccd3",
+   "blurb": "Little pots of hydrangea, daisies and lavender tied with pink bows, scattered over soft cream with navy polka dots.",
+   "art": "ctq-polka-dot-flower-pots",
+   "photos": 5,
+   "prices": {
+    "USD": 29.99,
+    "GBP": 24.95,
+    "EUR": 27.95,
+    "AUD": 44.95,
+    "CAD": 39.95
+   }
   }
  ]
 }

@@ -15,32 +15,25 @@ def border(im):
     a = np.asarray(im).astype(int)
     return tuple(int(v) for v in np.median(np.concatenate([a[:4].reshape(-1, 3), a[-4:].reshape(-1, 3), a[:, :4].reshape(-1, 3), a[:, -4:].reshape(-1, 3)]), 0))
 
-def cutout(im):
-    """The studio photo with its white backdrop taken out; the soft shadow stays as see-through grey."""
-    f = im.copy()
-    W, H = im.size  # start from every few pixels along the edge, and just inside it (some photos have a faint frame line)
-    for d in (0, 6):
-        for t in range(0, max(W, H), 8):
-            for c in [(min(t, W - 1), d), (min(t, W - 1), H - 1 - d), (d, min(t, H - 1)), (W - 1 - d, min(t, H - 1))]:
-                if f.getpixel(c) != (255, 0, 255) and sum(f.getpixel(c)) > 600: ImageDraw.floodfill(f, c, (255, 0, 255), thresh=70)
-    back = np.all(np.asarray(f) == (255, 0, 255), axis=2)
-    a8 = np.asarray(im).astype(int); pale = (a8.min(2) >= 215) & (a8.max(2) - a8.min(2) < 14)
-    for _ in range(300):  # grow into pale patches the fill could not reach; the dark bumper keeps it out of the case
-        grow = (np.asarray(Image.fromarray((back * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3))) > 0) & pale & ~back
-        if not grow.any(): break
-        back |= grow
-    fg = Image.fromarray(((~back) * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))  # drops specks
-    back = np.asarray(fg.filter(ImageFilter.MaxFilter(3))) == 0  # and keeps the case's own edge
-    a = np.asarray(im).astype(np.float32); bg = np.array(border(im), np.float32)
-    shade = np.clip(1 - a.min(2) / bg.min(), 0, 1) * 1.6  # how much darker than the backdrop
-    alpha = np.where(back, np.clip((shade - 0.05) * 1.3, 0, 0.55), 1.0)
-    alpha[:4], alpha[-4:], alpha[:, :4], alpha[:, -4:] = 0, 0, 0, 0  # the photo's own edge
-    rgb = np.where(back[..., None], 40, a)
-    return Image.fromarray(np.dstack([rgb, alpha * 255]).astype(np.uint8), 'RGBA')
+def case_box(im):
+    """Where the case (and its shadow) is in the photo: everything that is not the plain backdrop."""
+    a = np.asarray(im).astype(int); bg = np.array(border(im))
+    m = np.abs(a - bg).sum(2) > 24
+    m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(5))) > 0  # ignore noise
+    ys, xs = np.nonzero(m)
+    return xs.min(), ys.min(), xs.max(), ys.max()
 
-def portrait(im):
-    """The cut-out photo on a see-through 2:3 canvas, so shop cards crop nothing and show the product's colour behind it."""
-    c = Image.new('RGBA', (im.width, im.width * 3 // 2)); c.paste(cutout(im), (0, (c.height - im.height) // 2)); return c
+def portrait(im, col):
+    """The original photo, uncut and still square (shop cards fill themselves with it). Between each edge and the case the
+    photo fades smoothly into the product's backdrop colour, which the site also shows around the photos
+    (src/data/photo-bg.json), so no square, band or seam shows on the product page either."""
+    W, H = im.size; x0, y0, x1, y1 = case_box(im)
+    def ramp(n, lo, hi):  # 0 at the picture's edge, 1 just outside the case
+        i = np.arange(n, dtype=np.float32); lo, hi = max(lo - 8, 10), min(hi + 8, n - 11)
+        t = np.minimum(np.clip(i / lo, 0, 1), np.clip((n - 1 - i) / (n - 1 - hi), 0, 1)); return t * t * (3 - 2 * t)
+    m = np.outer(ramp(H, y0, y1), ramp(W, x0, x1))[..., None]
+    p = np.asarray(im).astype(np.float32) * m + np.array(col, np.float32) * (1 - m)
+    return Image.fromarray(np.clip(p, 0, 255).astype(np.uint8))
 
 def run(ix):
     best, start = (ix[0], ix[0]), ix[0]
@@ -59,21 +52,52 @@ def flat_print(im):
     i = int((x1 - x0) * 0.075)
     return im.crop((x0 + i, y0 + i, x1 - i, y1 - i)).resize((1024, 2140), Image.LANCZOS)
 
+# Product 31 (29 Dec 2026): Polka Dot Flower Pots, from Casentiq_Individual_Product_Views.xlsx. Its views 1, 2, 3, 4 and 6
+# are used; view 5 (exploded, showing a magnet ring) is left out until the client confirms the cases have magnets.
+EXTRA = {'id': 'ctq-polka-dot-flower-pots', 'name': 'Polka Dot Flower Pots', 'set': 'Playful Studio', 'bg': '#F3EADB', 'frame': '#22305e',
+         'blurb': 'Little pots of hydrangea, daisies and lavender tied with pink bows, scattered over soft cream with navy polka dots.',
+         'views': [1, 2, 3, 4, 6], 'names': ['Back', 'Angled back', 'Three cases', 'Front and back', 'Side buttons and port']}
+
+def sheet_images(xlsx):
+    """The pictures embedded in a workbook, in the order they sit on the sheet (left to right)."""
+    import re, zipfile, io
+    z = zipfile.ZipFile(xlsx); d = z.read('xl/drawings/drawing1.xml').decode(); r = z.read('xl/drawings/_rels/drawing1.xml.rels').decode()
+    rel = {m.group(1): m.group(2) for m in re.finditer(r'Id="(rId\d+)"[^>]*Target="\.\./media/([^"]+)"', r)}
+    rel.update({m.group(2): m.group(1) for m in re.finditer(r'Target="\.\./media/([^"]+)"[^>]*Id="(rId\d+)"', r)})
+    pics = sorted((int(c), int(rw), rel[e]) for c, rw, e in re.findall(r'<xdr:from><xdr:col>(\d+)</xdr:col>.*?<xdr:row>(\d+)</xdr:row>.*?r:embed="(rId\d+)"', d, re.S))
+    return [Image.open(io.BytesIO(z.read(f'xl/media/{n}'))).convert('RGB') for _, _, n in pics]
+
+def trim(im, k=8):
+    """Takes off the sheet's cell border lines at the picture's edge."""
+    return im.crop((k, k, im.width - k, im.height - k))
+
 src = Path(sys.argv[1])
 wb = openpyxl.load_workbook(src / 'Casentiq_30_Original_Products.xlsx', read_only=True, data_only=True)
 rows = [r for r in wb['Products'].iter_rows(min_row=3, values_only=True) if r[0]]
-products, collections = [], []
+products, collections, wells, names = [], [], {}, {}
 for r in rows:
     pid = str(r[0]).strip().lower()
     name = str(r[1]).replace('– Phone Case', '').replace('- Phone Case', '').strip()
     if r[3] not in collections: collections.append(r[3])
     photos = [Image.open(src / p).convert('RGB') for p in r[12:16]]
-    for v, im in zip('abcd', photos): portrait(im).save(A / f'shots/{pid}_{v}.webp', quality=86)
+    col = border(photos[0]); wells[pid] = '#%02x%02x%02x' % col
+    for v, im in zip('abcd', photos): portrait(im, col).save(A / f'shots/{pid}_{v}.webp', quality=88)
     art = flat_print(photos[0]); art.save(A / f'art/{pid}.webp', quality=88); art.resize((260, 543), Image.LANCZOS).save(A / f'thumb/{pid}.webp', quality=82)
     products.append({'id': pid, 'name': name, 'kind': 'case', 'set': r[3], 'bg': r[16], 'frame': '#1c1c1e', 'body': '#8e8b86', 'blurb': r[4], 'art': pid, 'photos': 4,
                      'prices': {'USD': r[6], 'GBP': r[7], 'EUR': r[8], 'AUD': r[9], 'CAD': r[10]}})
     print(pid)
+if len(sys.argv) > 2:
+    e = EXTRA; pid = e['id']; views = sheet_images(sys.argv[2])
+    photos = [trim(views[n - 1]) for n in e['views']]
+    col = border(photos[0]); wells[pid] = '#%02x%02x%02x' % col
+    for v, im in zip('abcde', photos): portrait(im, col).save(A / f'shots/{pid}_{v}.webp', quality=88)
+    art = flat_print(photos[0]); art.save(A / f'art/{pid}.webp', quality=88); art.resize((260, 543), Image.LANCZOS).save(A / f'thumb/{pid}.webp', quality=82)
+    if e['set'] not in collections: collections.append(e['set'])
+    products.append({'id': pid, 'name': e['name'], 'kind': 'case', 'set': e['set'], 'bg': e['bg'], 'frame': e['frame'], 'body': '#c9ccd3', 'blurb': e['blurb'], 'art': pid,
+                     'photos': len(photos), 'prices': dict(products[0]['prices'])})
+    names[pid] = e['names']; print(pid)
 json.dump({'collections': collections, 'products': products}, open(ROOT / 'server/seed.json', 'w'), indent=1, ensure_ascii=False)
+json.dump({k: {'bg': v, **({'names': names[k]} if k in names else {})} for k, v in wells.items()}, open(ROOT / 'src/data/photo-bg.json', 'w'), indent=1)
 keep = {p['id'] for p in products}
 gone = [f for d in ('shots', 'art', 'thumb', 'styles') for f in (A / d).glob('*.webp') if f.stem.split('_')[0] not in keep]
 for f in gone: f.unlink()

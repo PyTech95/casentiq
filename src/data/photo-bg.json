@@ -1,0 +1,102 @@
+{
+ "ctq-midnight-herbarium": {
+  "bg": "#faf9fa"
+ },
+ "ctq-alpine-etch": {
+  "bg": "#fefefe"
+ },
+ "ctq-saffron-tessera": {
+  "bg": "#fafafa"
+ },
+ "ctq-lunar-garden": {
+  "bg": "#fcfcfc"
+ },
+ "ctq-ocean-glaze": {
+  "bg": "#fdfdfd"
+ },
+ "ctq-orchid-veil": {
+  "bg": "#fefefe"
+ },
+ "ctq-copper-dunes": {
+  "bg": "#fafafa"
+ },
+ "ctq-monarch-trail": {
+  "bg": "#fcfcfc"
+ },
+ "ctq-atelier-grid": {
+  "bg": "#f4f4f4"
+ },
+ "ctq-cherry-postcard": {
+  "bg": "#f9f9f9"
+ },
+ "ctq-glacier-current": {
+  "bg": "#fefefe"
+ },
+ "ctq-olive-terrace": {
+  "bg": "#fefefe"
+ },
+ "ctq-mocha-weave": {
+  "bg": "#fdfdfd"
+ },
+ "ctq-night-constellation": {
+  "bg": "#fdfdfd"
+ },
+ "ctq-crimson-poppy": {
+  "bg": "#fdfdfd"
+ },
+ "ctq-opal-swell": {
+  "bg": "#fefefe"
+ },
+ "ctq-cobalt-porcelain": {
+  "bg": "#f8f8f8"
+ },
+ "ctq-citrus-market": {
+  "bg": "#fdfdfd"
+ },
+ "ctq-graphite-orbit": {
+  "bg": "#fbfbfb"
+ },
+ "ctq-peony-letter": {
+  "bg": "#fefefe"
+ },
+ "ctq-lagoon-leaves": {
+  "bg": "#fdfdfd"
+ },
+ "ctq-autumn-fable": {
+  "bg": "#fbfbfb"
+ },
+ "ctq-violet-static": {
+  "bg": "#fdfdfd"
+ },
+ "ctq-linen-bows": {
+  "bg": "#fefefe"
+ },
+ "ctq-rosewood-grain": {
+  "bg": "#fefefe"
+ },
+ "ctq-coral-reef-sketch": {
+  "bg": "#fdfdfd"
+ },
+ "ctq-sunset-sorbet": {
+  "bg": "#fdfdfd"
+ },
+ "ctq-paper-cranes": {
+  "bg": "#fcfcfc"
+ },
+ "ctq-wildflower-field": {
+  "bg": "#fefefe"
+ },
+ "ctq-black-sand": {
+  "bg": "#fdfdfd"
+ },
+ "ctq-polka-dot-flower-pots": {
+  "bg": "#fefefe",
+  "names": [
+   "Back",
+   "Angled back",
+   "Three cases",
+   "Front and back",
+   "Side buttons and port"
+  ]
+ }
+}

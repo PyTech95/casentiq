@@ -104,7 +104,7 @@ function SearchPanel() {
       <motion.div className="search" role="dialog" aria-modal="true" aria-label="Search" tabIndex={-1} ref={ref} initial={{ y: '-100%' }} animate={{ y: 0 }} exit={{ y: '-100%' }} transition={{ duration: 0.42, ease }}>
         <div className="search-bar"><Search /><input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Try botanical, ocean or geometric" aria-label="Search products" /><button className="icon" aria-label="Close search" onClick={close}><Close /></button></div>
         {hits.length ? (
-          <ul className="hits">{hits.slice(0, 12).map((p) => <li key={p.id}><button onClick={() => { close(); setSheet(p.id); }}><span style={{ background: p.bg }}><img src={shot(p.id)} alt="" /></span><strong>{p.name}</strong><span className="price">{price(p.prices)}</span></button></li>)}</ul>
+          <ul className="hits">{hits.slice(0, 12).map((p) => <li key={p.id}><button onClick={() => { close(); setSheet(p.id); }}><span style={{ background: p.well ?? p.bg }}><img src={shot(p.id)} alt="" /></span><strong>{p.name}</strong><span className="price">{price(p.prices)}</span></button></li>)}</ul>
         ) : <p className="nohits">No match for “{q}”. Try a colour, a flower or a season.</p>}
       </motion.div>
     </div>
@@ -129,13 +129,13 @@ function ProductSheet({ p }) {
   const pickStyle = (id) => { setStyle(id); setDir(1); if (view !== 'live') setView('style'); };
   const phone = phones[device];
   const forPhone = p.kind === 'case' || p.kind === 'glass';
-  const names = p.a ? ['Back', 'Angle', 'Side', 'Front'] : SHOT_NAMES;
+  const names = p.a ? ['Back', 'Angle', 'Side', 'Front'] : p.views ?? SHOT_NAMES;
   return (
     <div className="over">
       <Scrim onClick={close} />
       <motion.div className="sheet" role="dialog" aria-modal="true" aria-label={p.name} tabIndex={-1} ref={ref} initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ duration: 0.5, ease }}>
         <button className="icon sheet-close" aria-label="Close" onClick={close}><Close /></button>
-        <div className="sheet-media" style={{ background: p.bg }}>
+        <div className="sheet-media" style={{ background: view === 'live' ? p.bg : p.well ?? p.bg }}>
           {view === 'live' ? <CaseStage key={p.id} caseStyle={style} look={{ src: art(p.art), frame: p.frame, body: p.body, screen: p.hue ?? p.bg }} still={shot(p.id)} options={{ fit: 20.5 }} label={`${p.name} in 3D. Drag to turn it.`} /> : view === 'style' ? (
             <AnimatePresence initial={false} mode="popLayout">
               <motion.img key={`${p.id}-${style}`} className="sheet-img" src={styleShot(p.id, style)} alt={`${p.name}, ${styleOf(style).name} case`} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease }} />
@@ -198,7 +198,7 @@ function ProductSheet({ p }) {
             </details>
           </div>
           {also.length > 0 && <h3>Goes with it</h3>}
-          <div className="also">{also.map((x) => <button key={x.id} onClick={() => setSheet(x.id)} aria-label={x.name} style={{ background: x.bg }}><img src={shot(x.id)} alt="" /></button>)}</div>
+          <div className="also">{also.map((x) => <button key={x.id} onClick={() => setSheet(x.id)} aria-label={x.name} style={{ background: x.well ?? x.bg }}><img src={shot(x.id)} alt="" /></button>)}</div>
         </div>
       </motion.div>
     </div>

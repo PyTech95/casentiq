@@ -36,7 +36,7 @@ export function ShopProvider({ children }) {
   const bag = useMemo(() => stored.flatMap((x) => {
     if (x.custom) return [{ ...x, prices: store.customPrice, image: x.custom.preview ?? shot(x.custom.print), bg: x.bg }];
     const p = byId[x.id];
-    return p ? [{ ...x, name: p.name, prices: p.prices, image: shot(p.id), bg: p.bg, soldOut: p.soldOut }] : [];
+    return p ? [{ ...x, name: p.name, prices: p.prices, image: shot(p.id), bg: p.well ?? p.bg, soldOut: p.soldOut }] : [];
   }), [stored]);
   const [saved, setSaved] = useStored('saved', []);
   const [filter, setFilter] = useState('All');

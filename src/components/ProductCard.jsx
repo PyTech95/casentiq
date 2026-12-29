@@ -20,7 +20,7 @@ export default function ProductCard({ p, index = 0 }) {
     <motion.article className="card" layout="position"
       initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.92 }}
       transition={{ duration: 0.35, delay: Math.min(index % 8, 7) * 0.03, ease: [0.2, 0.8, 0.2, 1], layout: { duration: 0.45, ease: [0.2, 0.8, 0.2, 1] } }}>
-      <div className="card-media" style={{ background: p.bg }}>
+      <div className="card-media" style={{ background: p.well ?? p.bg }}>
         <button className="card-open" onClick={() => setSheet(p.id)} aria-label={`View ${p.name}`}>
           <img ref={img} className="view-a" src={shot(p.id, 'a')} alt={`${p.name}, front view`} loading="lazy" width="640" height="960" />
           <img className="view-b" src={shot(p.id, 'b')} alt="" loading="lazy" width="640" height="960" />

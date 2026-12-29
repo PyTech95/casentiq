@@ -182,4 +182,17 @@ if (!meta.get('round6')) {
     meta.set('round6', now());
   });
 }
+
+// Round 7 (29 Dec 2026): product 31, Polka Dot Flower Pots, joins the end of the shop. Nothing is removed.
+if (!meta.get('round7')) {
+  const seed = JSON.parse(readFileSync(new URL('./seed.json', import.meta.url)));
+  tx(() => {
+    for (const c of seed.collections) if (!get('SELECT 1 FROM collections WHERE name=?', c)) run('INSERT INTO collections(name,position) VALUES(?,?)', c, 99);
+    let end = (get('SELECT MAX(position) m FROM products').m ?? 0) + 1;
+    for (const p of seed.products) if (!get('SELECT 1 FROM products WHERE id=?', p.id))
+      run(`INSERT INTO products(id,name,kind,collection,description,status,prices,sku,bg,frame,body,art,clear,builtin,position,created,updated) VALUES(?,?,?,?,?,'active',?,?,?,?,?,?,0,1,?,?,?)`,
+        p.id, p.name, p.kind, p.set, p.blurb, JSON.stringify(p.prices), p.id.toUpperCase(), p.bg, p.frame ?? null, p.body ?? null, p.art ?? null, end++, now(), now());
+    meta.set('round7', now());
+  });
+}
 export default db;
