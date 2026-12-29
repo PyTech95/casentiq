@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from 'react';
 import { api } from './api.js';
 
-const shots = import.meta.glob('../assets/shots/*_{a,b}.webp', { eager: true, import: 'default' });
-export const picture = (p, v = 'a') => p[v] || (p.builtin ? shots[`../assets/shots/${p.id}_${v}.webp`] : null);
+const shots = import.meta.glob('../assets/shots/*_{a,e}.webp', { eager: true, import: 'default' });
+export const picture = (p, v = 'a') => p[v] || (p.builtin ? shots[`../assets/shots/${p.id}_${v === 'b' ? 'e' : v}.webp`] : null);
 export const itemPicture = (i) => i.custom?.preview || (i.custom?.id && shots[`../assets/shots/${i.custom.id}_a.webp`]) || i.image_a || (i.builtin ? shots[`../assets/shots/${i.product_id}_a.webp`] : null);
 
 export const CURRENCIES = { USD: ['$', 'US dollar'], GBP: ['£', 'British pound'], EUR: ['€', 'Euro'], AUD: ['A$', 'Australian dollar'], CAD: ['C$', 'Canadian dollar'] };
