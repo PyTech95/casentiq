@@ -3,13 +3,14 @@ import { store } from '../data/products.js';
 import { devices } from '../data/devices.js';
 import { mm, phones, withCase } from '../data/specs.js';
 import { format } from '../lib/money.js';
+import { offerTexts } from '../lib/offers.js';
 import { Panel } from './Help.jsx';
 
 export const topics = {
   size: 'Size guide',
   delivery: 'Shipping and delivery times',
   returns: 'Returns and refunds',
-  offers: 'Free shipping and multi-buy offers',
+  offers: 'Shipping and offers',
   payments: 'Ways to pay',
 };
 
@@ -20,10 +21,7 @@ const freeLine = (currency) => {
   return r.freeOver != null ? `Free delivery on orders over ${format(r.freeOver, currency)}. Below that, delivery is ${format(r.rate, currency)}.` : `Delivery is ${format(r.rate, currency)} per order.`;
 };
 export const DELIVERY = 'Standard delivery in 5 to 7 days.';
-export const offerLines = (currency) => [
-  freeLine(currency),
-  ...(store.multibuy ?? []).map((t, i, list) => `Buy ${t.qty}${i === list.length - 1 ? ' or more' : ''}, save ${t.percent}% on the whole bag.`),
-].filter(Boolean);
+export const offerLines = (currency) => [freeLine(currency), ...offerTexts(store)].filter(Boolean);
 
 function Size() {
   const { device } = useShop();
@@ -81,7 +79,7 @@ function Offers() {
   return (
     <>
       <ul className="offer-list">{offerLines(currency).map((l) => <li key={l}>{l}</li>)}</ul>
-      <p className="policy">Multi-buy savings work across everything in the bag: printed cases and design-your-own cases. They come off automatically at checkout. If you also have a discount code, the bigger saving is used.</p>
+      {offerTexts(store).length > 0 && <p className="policy">Offers work across everything in the bag: printed cases and design-your-own cases. They come off automatically at checkout. Offers and discount codes do not add up: only the one that saves you the most is used.</p>}
     </>
   );
 }

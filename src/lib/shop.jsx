@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { amount, currencies, format } from './money.js';
+import { bestOffer } from './offers.js';
 import { byId, shot, store } from '../data/products.js';
 
 const Shop = createContext(null);
@@ -85,7 +86,7 @@ export function ShopProvider({ children }) {
       cents: (n, code = currency) => format(n / 100, code),
       clearBag: () => setBag([]),
       count: bag.reduce((n, x) => n + x.qty, 0),
-      subtotal: format(bag.reduce((n, x) => n + amount(x.prices, currency) * x.qty, 0), currency),
+      sums: bestOffer(bag.map((x) => ({ price: Math.round(amount(x.prices, currency) * 100), qty: x.qty })), store), // in cents
     }),
     [currency, device, bag, saved, filter, panel, sheet, toast, flight, add, setQty, toggleSaved, goShop, say, setCurrency, setDevice]
   );

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { freebieLabel } from '../lib/offers.js';
 import { del, post, put } from './api.js';
 import { Btn, CURRENCIES, Card, Check, Field, Loading, Page, Pill, Sure, useAction, useLoad, useUnsaved, when } from './ui.jsx';
 
@@ -16,6 +17,7 @@ function Store() {
   const s = { ...data.settings, ...edit }, set = (d) => setEdit((v) => ({ ...v, ...d }));
   const save = async (e) => { e.preventDefault(); const r = await act(() => put('/settings', edit), 'Settings saved'); if (r) { put_({ ...data, settings: r.settings }); setEdit({}); } };
   const ship = (c, k, v) => set({ shipping: { ...s.shipping, [c]: { ...s.shipping[c], [k]: v } } });
+  const free = (i, d) => set({ freebies: s.freebies.map((x, j) => (j === i ? { ...x, ...d } : x)) });
   return (
     <form onSubmit={save}>
       <Card title="Out of stock sign-up">
@@ -36,8 +38,12 @@ function Store() {
         <div className="cols"><Field label="Key ID" value={s.razorpay.keyId} placeholder="rzp_live_…" autoComplete="off" onChange={(e) => set({ razorpay: { ...s.razorpay, keyId: e.target.value.trim() } })} /><Field label="Key secret" type="password" autoComplete="new-password" value={s.razorpay.keySecret} placeholder={s.razorpay.saved ? 'Saved. Type a new one to change it.' : ''} onChange={(e) => set({ razorpay: { ...s.razorpay, keySecret: e.target.value.trim() } })} /></div>
       </Card>
       <Card title="Offers">
+        <p className="muted">Offers that are on show across the shop and come off the bag by themselves. They never add up: if a bag fits more than one offer, or the shopper has a discount code, only the one that saves the most is used.</p>
+        <h3>Buy some, get some free</h3>
+        {s.freebies.map((o, i) => <div className="offer" key={i}><Check label={freebieLabel(o)} hint={o.on ? 'On. The cheapest items in the bag are the free ones.' : 'Off'} checked={o.on} onChange={(e) => free(i, { on: e.target.checked })} /><div className="cols"><Field label="Buy" type="number" min={1} max={20} step={1} required value={o.buy} onChange={(e) => free(i, { buy: e.target.value })} /><Field label="Get free" type="number" min={1} max={20} step={1} required value={o.free} onChange={(e) => free(i, { free: e.target.value })} /><Btn onClick={() => set({ freebies: s.freebies.filter((x, j) => j !== i) })}>Remove</Btn></div></div>)}
+        {s.freebies.length < 6 && <Btn onClick={() => set({ freebies: [...s.freebies, { buy: 3, free: 1, on: false }] })}>Add an offer</Btn>}
         <h3>Multi-buy savings</h3>
-        <p className="muted">The biggest step the bag reaches comes off at checkout. If the shopper also has a discount code, the bigger saving is used.</p>
+        <Check label="Percent off when shoppers buy more" hint="The biggest step the bag reaches is used." checked={s.multibuyOn} onChange={(e) => set({ multibuyOn: e.target.checked })} />
         {s.multibuy.map((t, i) => <div className="cols" key={i}><Field label="Items in the bag" type="number" min={2} max={50} step={1} required value={t.qty} onChange={(e) => set({ multibuy: s.multibuy.map((x, j) => (j === i ? { ...x, qty: e.target.value } : x)) })} /><Field label="Percent off" type="number" min={1} max={90} step={1} required value={t.percent} onChange={(e) => set({ multibuy: s.multibuy.map((x, j) => (j === i ? { ...x, percent: e.target.value } : x)) })} /><Btn onClick={() => set({ multibuy: s.multibuy.filter((x, j) => j !== i) })}>Remove</Btn></div>)}
         {s.multibuy.length < 4 && <Btn onClick={() => set({ multibuy: [...s.multibuy, { qty: (Number(s.multibuy.at(-1)?.qty) || 1) + 1, percent: 20 }] })}>Add a step</Btn>}
         <Field label="Days to return an item" type="number" min={0} max={90} step={1} value={s.returnDays} onChange={(e) => set({ returnDays: e.target.value })} />
