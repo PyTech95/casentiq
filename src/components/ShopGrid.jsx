@@ -14,7 +14,7 @@ export function DeviceSelect({ id }) {
   );
 }
 
-const FIRST = 14;
+const FIRST = Infinity; // show every product at once (was 14 plus a "Show all products" button)
 export default function ShopGrid() {
   const { filter, setFilter, device } = useShop();
   const [all, setAll] = useState(false);
