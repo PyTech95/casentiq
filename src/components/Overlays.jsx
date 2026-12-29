@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import CaseStage from '../three/CaseStage.jsx';
 import { useShop } from '../lib/shop.jsx';
 import { useDialog } from '../lib/hooks.js';
-import { art, byId, gallery, products, shot, store, styleShot } from '../data/products.js';
+import { SHOT_NAMES, art, byId, gallery, products, shot, store, styleShot } from '../data/products.js';
 import { styleOf, styles } from '../data/styles.js';
 import { mm, phones, specsFor, withCase } from '../data/specs.js';
 import Info, { DELIVERY, offerLines, topics } from './Info.jsx';
@@ -123,7 +123,7 @@ function ProductSheet({ p }) {
   const pickStyle = (id) => { setStyle(id); setDir(1); if (view !== 'live') setView('style'); };
   const phone = phones[device];
   const forPhone = p.kind === 'case' || p.kind === 'glass';
-  const names = ['Back', 'Angle', 'Side', 'Front'];
+  const names = p.a ? ['Back', 'Angle', 'Side', 'Front'] : SHOT_NAMES;
   return (
     <div className="over">
       <Scrim onClick={close} />

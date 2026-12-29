@@ -8,10 +8,10 @@ def tone(hex_, keep):
     c = np.array([int(hex_[i:i + 2], 16) for i in (1, 3, 5)], np.float32)
     return c * keep + np.array([244, 241, 236], np.float32) * (1 - keep)
 
-def studio(src, hue, keep=0.28):
-    raw = Image.open(src).convert('RGBA'); w, h = raw.size
-    k = 0.8; sm = raw.resize((int(w * k), int(h * k)), Image.LANCZOS)
-    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); im.paste(sm, ((w - sm.width) // 2 - 8, int(h * 0.07)))
+def studio(src, hue, keep=0.28, k=0.8):
+    raw = (src if isinstance(src, Image.Image) else Image.open(src)).convert('RGBA'); w, h = raw.size
+    sm = raw.resize((int(w * k), int(h * k)), Image.LANCZOS)
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); im.paste(sm, ((w - sm.width) // 2 - 8, int(h * 0.07)) if k < 1 else (0, 0))
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     top, bottom = tone(hue, keep * 0.8), tone(hue, keep * 1.5) * 0.93
     t = np.clip((yy / h - 0.15) / 0.85, 0, 1)[..., None] ** 1.4

@@ -547,6 +547,7 @@ textarea { width: 100%; font: 500 1rem/1.5 var(--body); color: inherit; padding:
 .arrow.next { right: 14px; }
 .views .pic { height: 60px; width: 42px; background: rgba(255, 255, 255, 0.65); }
 .views .pic img { object-fit: contain; }
+.views { right: 22px; overflow-x: auto; scrollbar-width: none; padding: 4px; margin: -4px; } .views::-webkit-scrollbar { display: none; } .views > button { flex: 0 0 auto; }
 .perks-mini { display: grid; gap: 6px; font-size: 0.93rem; color: #4d4b47; }
 .perks-mini li { padding-left: 22px; position: relative; }
 .perks-mini li::before { content: ''; position: absolute; left: 4px; top: 0.55em; width: 8px; height: 8px; border-radius: 50%; background: var(--tomato); }

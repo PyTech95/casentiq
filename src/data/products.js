@@ -30,17 +30,21 @@ export let filters = ['All', ...seed.collections];
 export let store = { checkout: 'test', methods: { cod: false, link: true, online: false }, waitlist: { on: true, title: 'We are currently out of stock.', text: 'Kindly leave your email address, and we’ll notify you as soon as the product is back in stock. Thank you for your patience!' }, shipping: { USD: { rate: 0 }, GBP: { rate: 0 }, EUR: { rate: 0 }, AUD: { rate: 0 }, CAD: { rate: 0 } }, multibuy: [{ qty: 2, percent: 10 }, { qty: 3, percent: 15 }], returnDays: 7, customPrice: { USD: 24, GBP: 18.5, EUR: 22, AUD: 38, CAD: 34 }, storeName: 'Casentiq', email: '', phone: '', whatsapp: '', deliveryText: '', returnsText: '', notice: '' };
 export let online = false;
 
-/** Pictures of a product, in order: the ones uploaded in the admin panel, or the launch photos (front, angle, side, detail) */
+/** Pictures of a product, in order: the ones uploaded in the admin panel, or the launch photos */
 const VIEWS = ['a', 'b', 'c', 'd'];
+/** Launch photos: back, phone colours, back and front, slipping it on, side front and back, inside, close-up, angle, side, front */
+export const SHOT_VIEWS = ['a', 'e', 'f', 'g', 'h', 'i', 'j', 'b', 'c', 'd'];
+export const SHOT_NAMES = ['Back', 'Phone colours', 'Back and front', 'Slipping it on', 'Side, front and back', 'Inside the case', 'Close-up', 'Angle', 'Side', 'Front'];
 export const gallery = (id) => {
   const p = byId[id];
   const uploaded = VIEWS.map((v) => p?.[v]).filter(Boolean);
   if (uploaded.length) return uploaded;
-  return VIEWS.map((v) => shots[`../assets/shots/${id}_${v}.webp`]).filter(Boolean);
+  return SHOT_VIEWS.map((v) => shots[`../assets/shots/${id}_${v}.webp`]).filter(Boolean);
 };
 export const shot = (id, view = 'a') => {
   const g = gallery(id);
-  return (view === 'b' ? g[1] ?? g[0] : g[0]) ?? null;
+  const b = shots[`../assets/shots/${id}_b.webp`];
+  return (view === 'b' ? (byId[id]?.b ?? b ?? g[1] ?? g[0]) : g[0]) ?? null;
 };
 
 export async function loadStore() {
