@@ -3,6 +3,7 @@ import { createReadStream, existsSync, statSync, writeFileSync } from 'node:fs';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { extname, join, normalize } from 'node:path';
 import { checkAddress } from './address.mjs';
+import { bestOffer } from '../src/lib/offers.js';
 import { importProducts } from './import.mjs';
 import { CURRENCIES, UPLOADS, all, get, meta, now, run, setSetting, settingKeys, settings, tx } from './db.mjs';
 import { checkPassword, cookie, currentUser, dummy, hashPassword, makeSetup, readToken, setupOk, sha, startSession } from './auth.mjs';
@@ -52,12 +53,14 @@ const log = (id, who, text) => run('INSERT INTO events(order_id,at,who,text) VAL
 
 const payOnline = (s) => !!(s.methods.online && s.razorpay.keyId && s.razorpay.keySecret);
 const upload = (v) => { const u = typeof v === 'string' ? v : ''; if (u && !/^\/uploads\/c-[\w-]+\.(webp|jpg|png)$/.test(u)) throw new Bad('Your picture could not be used. Please upload it again.'); return u || null; };
+// only the offers that are switched on
+const offersOn = (s) => ({ freebies: s.freebies.filter((o) => o.on).map(({ buy, free }) => ({ buy, free })), multibuy: s.multibuyOn ? s.multibuy : [] });
 const publicStore = () => {
   const s = settings();
   return {
     products: all("SELECT * FROM products WHERE status='active' ORDER BY position, created").map(product),
     collections: all('SELECT name FROM collections ORDER BY position,id').map((c) => c.name),
-    settings: { storeName: s.storeName, email: s.email, phone: s.phone, whatsapp: s.whatsapp, checkout: s.checkout, methods: { ...s.methods, online: payOnline(s) }, shipping: s.shipping, customPrice: s.customPrice, multibuy: s.multibuy, returnDays: s.returnDays, waitlist: s.waitlist, deliveryText: s.deliveryText, returnsText: s.returnsText, notice: s.notice },
+    settings: { storeName: s.storeName, email: s.email, phone: s.phone, whatsapp: s.whatsapp, checkout: s.checkout, methods: { ...s.methods, online: payOnline(s) }, shipping: s.shipping, customPrice: s.customPrice, ...offersOn(s), returnDays: s.returnDays, waitlist: s.waitlist, deliveryText: s.deliveryText, returnsText: s.returnsText, notice: s.notice },
   };
 };
 
@@ -81,11 +84,9 @@ function quote(b) {
   });
   const want = {};
   for (const l of lines) if (l.track) { want[l.id] = (want[l.id] ?? 0) + l.qty; if (want[l.id] > l.stock) throw new Bad(l.stock > 0 ? `Only ${l.stock} left of ${l.name}` : `${l.name} has just sold out`); }
-  const subtotal = lines.reduce((n, l) => n + l.price * l.qty, 0);
-  // a code and the multi-buy saving do not add up: the bigger one is used
-  const count = lines.reduce((n, l) => n + l.qty, 0);
-  const tier = (s.multibuy ?? []).filter((t) => count >= t.qty).sort((a, b) => b.percent - a.percent)[0];
-  let discount = tier ? Math.round((subtotal * tier.percent) / 100) : 0, code = null, offer = tier ? `Buy ${tier.qty}+, save ${tier.percent}%` : null;
+  // offers and a code do not add up: the one that saves the most is used
+  const best = bestOffer(lines, offersOn(s)), { subtotal, count } = best;
+  let { discount, label: offer } = best, code = null;
   if (b.discount) {
     const d = get('SELECT * FROM discounts WHERE code=?', str(b.discount, 40, 'Discount code'));
     if (!d || !d.active || (d.ends && d.ends < now().slice(0, 10)) || (d.max_uses && d.uses >= d.max_uses)) throw new Bad('That discount code is not valid');
@@ -367,6 +368,8 @@ on('PUT', `${A}/settings`, (r) => {
     if (k === 'checkout') out[k] = oneOf(b[k], ['test', 'live', 'off'], 'Checkout');
     else if (k === 'methods') { out[k] = { cod: !!b[k].cod, link: !!b[k].link, online: !!b[k].online }; if (!out[k].cod && !out[k].link && !out[k].online) throw new Bad('Keep at least one payment method on'); }
     else if (k === 'multibuy') { if (!Array.isArray(b[k]) || b[k].length > 4) throw new Bad('Use up to 4 multi-buy steps'); out[k] = b[k].map((t) => ({ qty: int(t.qty, 2, 50, 'Multi-buy quantity'), percent: int(t.percent, 1, 90, 'Multi-buy percent') })).sort((x, y) => x.qty - y.qty); }
+    else if (k === 'multibuyOn') out[k] = !!b[k];
+    else if (k === 'freebies') { if (!Array.isArray(b[k]) || b[k].length > 6) throw new Bad('Use up to 6 free-item offers'); out[k] = b[k].map((o) => ({ buy: int(o.buy, 1, 20, 'Items to buy'), free: int(o.free, 1, 20, 'Free items'), on: !!o.on })); }
     else if (k === 'waitlist') out[k] = { on: !!b[k].on, title: str(b[k].title, 120, 'Out of stock heading', true), text: str(b[k].text, 600, 'Out of stock message', true) };
     else if (k === 'returnDays') out[k] = int(b[k], 0, 90, 'Return days');
     else if (k === 'razorpay') { const keyId = str(b[k].keyId, 60, 'Razorpay key ID'); if (keyId && !/^rzp_(test|live)_[A-Za-z0-9]+$/.test(keyId)) throw new Bad('The Razorpay key ID starts with rzp_live_ or rzp_test_'); out[k] = { keyId, keySecret: str(b[k].keySecret, 80, 'Razorpay key secret') || settings().razorpay.keySecret }; }

@@ -27,7 +27,7 @@ export let products = seed.products.map(calm);
 export let byId = base;
 export let printed = products.filter((p) => p.art);
 export let filters = ['All', ...seed.collections];
-export let store = { checkout: 'test', methods: { cod: false, link: true, online: false }, waitlist: { on: true, title: 'We are currently out of stock.', text: 'Kindly leave your email address, and we’ll notify you as soon as the product is back in stock. Thank you for your patience!' }, shipping: { USD: { rate: 0 }, GBP: { rate: 0 }, EUR: { rate: 0 }, AUD: { rate: 0 }, CAD: { rate: 0 } }, multibuy: [{ qty: 2, percent: 10 }, { qty: 3, percent: 15 }], returnDays: 7, customPrice: { USD: 24, GBP: 18.5, EUR: 22, AUD: 38, CAD: 34 }, storeName: 'Casentiq', email: '', phone: '', whatsapp: '', deliveryText: '', returnsText: '', notice: '' };
+export let store = { checkout: 'test', methods: { cod: false, link: true, online: false }, waitlist: { on: true, title: 'We are currently out of stock.', text: 'Kindly leave your email address, and we’ll notify you as soon as the product is back in stock. Thank you for your patience!' }, shipping: { USD: { rate: 0 }, GBP: { rate: 0 }, EUR: { rate: 0 }, AUD: { rate: 0 }, CAD: { rate: 0 } }, freebies: [], multibuy: [{ qty: 2, percent: 10 }, { qty: 3, percent: 15 }], returnDays: 7, customPrice: { USD: 24, GBP: 18.5, EUR: 22, AUD: 38, CAD: 34 }, storeName: 'Casentiq', email: '', phone: '', whatsapp: '', deliveryText: '', returnsText: '', notice: '' };
 export let online = false;
 
 /** Pictures of a product, in order: the ones uploaded in the admin panel, or the launch photos */

@@ -1,13 +1,15 @@
 import { useShop } from '../lib/shop.jsx';
 import { store } from '../data/products.js';
 import { format } from '../lib/money.js';
+import { freebieLabel } from '../lib/offers.js';
 
 export default function Perks() {
   const { currency, setPanel } = useShop();
-  const r = store.shipping?.[currency], tier = store.multibuy?.[0];
+  const r = store.shipping?.[currency];
+  const [first, second] = [...(store.freebies ?? []).map(freebieLabel), ...(store.multibuy ?? []).map((t, i, list) => `Buy ${t.qty}${list.length > 1 && i === list.length - 1 ? ' or more' : ''}, save ${t.percent}%`)];
   const items = [
     ['offers', r?.rate === 0 ? 'Free shipping' : r?.freeOver != null ? `Free shipping over ${format(r.freeOver, currency)}` : 'Tracked shipping', ''],
-    ['offers', tier ? `Buy ${tier.qty}, save ${tier.percent}%` : 'Multi-buy offers', (store.multibuy ?? [])[1] ? `Buy ${store.multibuy[1].qty} or more, save ${store.multibuy[1].percent}%` : 'On everything in your bag'],
+    first ? ['offers', first, second ?? 'Mix any cases you like'] : ['delivery', 'Delivery in 5 to 7 days', 'With tracking'],
     ['returns', `${store.returnDays ?? 7}-day easy returns`, 'Damaged on arrival? Free replacement'],
     ['payments', 'Secure payment', 'Cards and net banking'],
   ];

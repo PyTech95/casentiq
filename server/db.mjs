@@ -51,7 +51,10 @@ const defaults = {
   shipping: { USD: { rate: 0, freeOver: null }, GBP: { rate: 0, freeOver: null }, EUR: { rate: 0, freeOver: null }, AUD: { rate: 0, freeOver: null }, CAD: { rate: 0, freeOver: null } },
   customPrice: { USD: 24, GBP: 18.5, EUR: 22, AUD: 38, CAD: 34 },
   // buy more, save more: the biggest step the bag reaches applies
+  multibuyOn: true,
   multibuy: [{ qty: 2, percent: 10 }, { qty: 3, percent: 15 }],
+  // buy some, get some free: each offer has its own switch, and all start switched off
+  freebies: [{ buy: 1, free: 1, on: false }, { buy: 2, free: 1, on: false }],
   returnDays: 7,
   razorpay: { keyId: '', keySecret: '' },
   lowStock: 5,

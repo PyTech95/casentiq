@@ -68,3 +68,4 @@ main { padding: 0 0 60px; } .page { width: min(1180px, 100% - 48px); margin: 26p
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print { body { background: #fff; } .top, .side, .page > :not(.slip), .toast { display: none !important; } .shell { display: block; } .slip { display: block; font-size: 12pt; } .slip h1 { font-size: 24pt; } .slip h2 { font-size: 14pt; margin: 6pt 0; } .slip h3 { margin-top: 14pt; } .slip table { margin: 18pt 0; } .slip th, .slip td { border: 1px solid #999; padding: 6pt; white-space: normal; } }
 .visits { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; }
+.offer { display: grid; gap: 12px; padding: 14px 15px; margin-bottom: 10px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); }

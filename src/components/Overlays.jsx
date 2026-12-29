@@ -6,6 +6,7 @@ import { useDialog } from '../lib/hooks.js';
 import { SHOT_NAMES, art, byId, gallery, products, shot, store, styleShot } from '../data/products.js';
 import { styleOf, styles } from '../data/styles.js';
 import { mm, phones, specsFor, withCase } from '../data/specs.js';
+import { oneMoreIsFree } from '../lib/offers.js';
 import Info, { DELIVERY, offerLines, topics } from './Info.jsx';
 import { DeviceSelect } from './ShopGrid.jsx';
 import { Price } from './ProductCard.jsx';
@@ -48,7 +49,7 @@ function Flight({ f }) {
 }
 
 function BagPanel() {
-  const { bag, setQty, subtotal, price, setPanel, goShop, count } = useShop();
+  const { bag, setQty, sums, cents, currency, price, setPanel, goShop, count } = useShop();
   const close = () => setPanel(null);
   const ref = useDialog(true, close);
   return (
@@ -73,7 +74,12 @@ function BagPanel() {
                 ))}
               </AnimatePresence>
             </ul>
-            <footer><div className="total"><span>Subtotal</span><span className="price big">{subtotal}</span></div><button className="btn wide" disabled={store.checkout === 'off'} onClick={() => setPanel('checkout')}>{store.checkout === 'off' ? 'Orders are closed right now' : 'Check out'}</button></footer>
+            <footer>
+              {oneMoreIsFree(count, store) && <p className="offer-hint">Add one more item and the cheapest one is free.</p>}
+              {sums.discount > 0 && <><div className="total sub"><span>Subtotal</span><span className="price">{cents(sums.subtotal)}</span></div><div className="total sub"><span>{sums.label}</span><span className="price">−{cents(sums.discount)}</span></div></>}
+              <div className="total"><span>{sums.discount > 0 ? (store.shipping?.[currency]?.rate === 0 ? 'Total' : 'Total before delivery') : 'Subtotal'}</span><span className="price big">{cents(sums.subtotal - sums.discount)}</span></div>
+              <button className="btn wide" disabled={store.checkout === 'off'} onClick={() => setPanel('checkout')}>{store.checkout === 'off' ? 'Orders are closed right now' : 'Check out'}</button>
+            </footer>
           </>
         )}
       </motion.aside>
