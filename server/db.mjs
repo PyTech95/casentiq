@@ -131,4 +131,18 @@ if (!meta.get('round3b')) {
     meta.set('round3b', now());
   });
 }
+// Round 4: thirty more original prints, added after the first 17 cases; nothing else changes
+if (!meta.get('round4')) {
+  const seed = JSON.parse(readFileSync(new URL('./seed.json', import.meta.url)));
+  const ids = ['emerald','ivoryvein','merlot','walnut','midnightpeony','rosegarden','rosebud','bluelace','paintedmeadow','ditsyblush','bubblegum','icecream','blackgingham','bluegingham','littlehearts','butter','blondetortoise','fawnspot','horseshoe','starlit','frostblackdot','frostwhitedot','cranberrygingham','heritageplaid','hollydot','swanlake','burgundystripe','sundaystripe','confettidot','berrydot'];
+  tx(() => {
+    for (const c of seed.collections) if (!get('SELECT 1 FROM collections WHERE name=?', c)) run('INSERT INTO collections(name,position) VALUES(?,?)', c, 99);
+    const at = (get("SELECT position p FROM products WHERE id='bloom'")?.p ?? (get('SELECT MIN(position) m FROM products').m ?? 0)) + 0.5;
+    run('UPDATE products SET position=position+40 WHERE position>?', at);
+    seed.products.filter((p) => ids.includes(p.id)).forEach((p, i) =>
+      run(`INSERT OR IGNORE INTO products(id,name,kind,collection,description,status,prices,sku,bg,frame,body,art,clear,builtin,position,created,updated) VALUES(?,?,?,?,?,'active',?,?,?,?,?,?,0,1,?,?,?)`,
+        p.id, p.name, p.kind, p.set, p.blurb, JSON.stringify(p.prices), `CQ-${p.id.toUpperCase()}`, p.bg, p.frame ?? null, p.body ?? null, p.art ?? null, Math.ceil(at) + i, now(), now()));
+    meta.set('round4', now());
+  });
+}
 export default db;

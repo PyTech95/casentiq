@@ -242,6 +242,9 @@ PRINTS = {
 }
 
 if __name__ == '__main__':
+    sys.path.insert(0, __import__('os').path.dirname(__file__))
+    from prints_r4 import R4
+    PRINTS.update(R4)
     out = sys.argv[1]
     for k, f in PRINTS.items():
         if len(sys.argv) > 2 and k not in sys.argv[2:]: continue

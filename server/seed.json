@@ -317,6 +317,546 @@
    }
   },
   {
+   "id": "emerald",
+   "name": "Emerald Marble",
+   "kind": "case",
+   "set": "Marble",
+   "bg": "#2f6a52",
+   "frame": "#163f31",
+   "blurb": "Deep green stone with cream veins, polished to a soft shine.",
+   "art": "emerald",
+   "body": "#dfe8e0",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "ivoryvein",
+   "name": "Ivory Vein Marble",
+   "kind": "case",
+   "set": "Marble",
+   "bg": "#d8cdb7",
+   "frame": "#e8e0d0",
+   "blurb": "Warm white stone crossed by soft taupe veins.",
+   "art": "ivoryvein",
+   "body": "#efe9dd",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "merlot",
+   "name": "Merlot Stone",
+   "kind": "case",
+   "set": "Marble",
+   "bg": "#7d2a3a",
+   "frame": "#4a1420",
+   "blurb": "Wine-dark marble with pale blush veining.",
+   "art": "merlot",
+   "body": "#3a3a40",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "walnut",
+   "name": "Walnut Burl",
+   "kind": "case",
+   "set": "Marble",
+   "bg": "#8a5a32",
+   "frame": "#3a2112",
+   "blurb": "Swirling burl wood grain in rich walnut browns.",
+   "art": "walnut",
+   "body": "#e8dcc6",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "midnightpeony",
+   "name": "Midnight Peony",
+   "kind": "case",
+   "set": "Garden",
+   "bg": "#3a5590",
+   "frame": "#18233f",
+   "blurb": "Layered peonies in tonal blues on a midnight ground.",
+   "art": "midnightpeony",
+   "body": "#3a3a40",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "rosegarden",
+   "name": "Rose Garden",
+   "kind": "case",
+   "set": "Garden",
+   "bg": "#e48a99",
+   "frame": "#8e1f33",
+   "blurb": "Full-blown roses in crimson and blush with sage leaves.",
+   "art": "rosegarden",
+   "body": "#f3d6dc",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "rosebud",
+   "name": "Rosebud and Bow",
+   "kind": "case",
+   "set": "Garden",
+   "bg": "#e9b8b0",
+   "frame": "#d98a9b",
+   "blurb": "Little rosebuds and pink bows on warm cream.",
+   "art": "rosebud",
+   "body": "#f3d6dc",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "bluelace",
+   "name": "Blue Lace",
+   "kind": "case",
+   "set": "Garden",
+   "bg": "#9db6d9",
+   "frame": "#5f7fae",
+   "blurb": "Fine lace rosettes in soft cornflower blue.",
+   "art": "bluelace",
+   "body": "#e6e9f0",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "paintedmeadow",
+   "name": "Painted Meadow",
+   "kind": "case",
+   "set": "Garden",
+   "bg": "#d9573f",
+   "frame": "#2f5aa8",
+   "blurb": "Loose painted blooms in poppy red and cobalt.",
+   "art": "paintedmeadow",
+   "body": "#e6e9f0",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "ditsyblush",
+   "name": "Ditsy Blush",
+   "kind": "case",
+   "set": "Garden",
+   "bg": "#f0b6c4",
+   "frame": "#e8909f",
+   "blurb": "Tiny white and pink flowers scattered on blush.",
+   "art": "ditsyblush",
+   "body": "#f3d6dc",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "bubblegum",
+   "name": "Bubblegum Dot",
+   "kind": "case",
+   "set": "Patterns",
+   "bg": "#ee7fa3",
+   "frame": "#ee7fa3",
+   "blurb": "Big rosy dots on bubblegum pink.",
+   "art": "bubblegum",
+   "body": "#f3d6dc",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "icecream",
+   "name": "Ice Cream Stripe",
+   "kind": "case",
+   "set": "Patterns",
+   "bg": "#f4c6cc",
+   "frame": "#7b4a34",
+   "blurb": "Strawberry, vanilla and chocolate stripes.",
+   "art": "icecream",
+   "body": "#f0e2c8",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "blackgingham",
+   "name": "Black Gingham",
+   "kind": "case",
+   "set": "Patterns",
+   "bg": "#8a857c",
+   "frame": "#1d1b19",
+   "blurb": "Classic black and cream gingham.",
+   "art": "blackgingham",
+   "body": "#f0e2c8",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "bluegingham",
+   "name": "Blue Gingham",
+   "kind": "case",
+   "set": "Patterns",
+   "bg": "#9db6d9",
+   "frame": "#3e66a8",
+   "blurb": "Fresh blue and white gingham check.",
+   "art": "bluegingham",
+   "body": "#e6e9f0",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "littlehearts",
+   "name": "Little Hearts",
+   "kind": "case",
+   "set": "Patterns",
+   "bg": "#e48a8f",
+   "frame": "#c42a35",
+   "blurb": "Rows of tiny red hearts on cream.",
+   "art": "littlehearts",
+   "body": "#f3d6dc",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "butter",
+   "name": "Butter",
+   "kind": "case",
+   "set": "Patterns",
+   "bg": "#f5df8f",
+   "frame": "#e8c55a",
+   "blurb": "A soft, plain butter yellow with a gentle sheen.",
+   "art": "butter",
+   "body": "#f9efc8",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "blondetortoise",
+   "name": "Blonde Tortoise",
+   "kind": "case",
+   "set": "Animals and sky",
+   "bg": "#e3c48d",
+   "frame": "#7a5228",
+   "blurb": "Honey-light tortoiseshell with caramel patches.",
+   "art": "blondetortoise",
+   "body": "#f0e2c8",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "fawnspot",
+   "name": "Fawn Spot",
+   "kind": "case",
+   "set": "Animals and sky",
+   "bg": "#c38552",
+   "frame": "#6e4325",
+   "blurb": "Warm fawn brown flecked with cream spots.",
+   "art": "fawnspot",
+   "body": "#f0e2c8",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "horseshoe",
+   "name": "Lucky Horseshoe",
+   "kind": "case",
+   "set": "Animals and sky",
+   "bg": "#b8925e",
+   "frame": "#6b4a2e",
+   "blurb": "Little brown horseshoes on oat, for luck.",
+   "art": "horseshoe",
+   "body": "#f0e2c8",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "starlit",
+   "name": "Starlit Night",
+   "kind": "case",
+   "set": "Animals and sky",
+   "bg": "#3a4570",
+   "frame": "#1d2440",
+   "blurb": "Gold and ivory stars on deep navy.",
+   "art": "starlit",
+   "body": "#3a3a40",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "frostblackdot",
+   "name": "Frost Black Dot",
+   "kind": "case",
+   "set": "Clear",
+   "bg": "#c9cfd4",
+   "frame": "#141414",
+   "blurb": "Black dots on a frosted pale grey.",
+   "art": "frostblackdot",
+   "body": "#e9edf0",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "frostwhitedot",
+   "name": "Frost White Dot",
+   "kind": "case",
+   "set": "Clear",
+   "bg": "#bfcbd4",
+   "frame": "#ffffff",
+   "blurb": "White dots on frosted blue-grey.",
+   "art": "frostwhitedot",
+   "body": "#e6e9f0",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "cranberrygingham",
+   "name": "Cranberry Gingham",
+   "kind": "case",
+   "set": "Holiday",
+   "bg": "#d98a8c",
+   "frame": "#9b1c2c",
+   "blurb": "Cranberry red gingham for the festive season.",
+   "art": "cranberrygingham",
+   "body": "#f3d6dc",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "heritageplaid",
+   "name": "Heritage Plaid",
+   "kind": "case",
+   "set": "Holiday",
+   "bg": "#8e1b23",
+   "frame": "#1e3d2c",
+   "blurb": "Red and pine green plaid with a fine gold line.",
+   "art": "heritageplaid",
+   "body": "#3a3a40",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "hollydot",
+   "name": "Holly Dot",
+   "kind": "case",
+   "set": "Holiday",
+   "bg": "#1f4a35",
+   "frame": "#b8323a",
+   "blurb": "Red and ivory dots on holly green.",
+   "art": "hollydot",
+   "body": "#dfe8e0",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "swanlake",
+   "name": "Swan Lake",
+   "kind": "case",
+   "set": "Animals and sky",
+   "bg": "#9fb6c6",
+   "frame": "#fbfaf7",
+   "blurb": "White swans with pink bows gliding on pale blue.",
+   "art": "swanlake",
+   "body": "#e6e9f0",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "burgundystripe",
+   "name": "Burgundy Stripe",
+   "kind": "case",
+   "set": "Patterns",
+   "bg": "#6d1a2a",
+   "frame": "#6d1a2a",
+   "blurb": "Bold burgundy stripes on ivory.",
+   "art": "burgundystripe",
+   "body": "#f0e2c8",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "sundaystripe",
+   "name": "Sunday Stripe",
+   "kind": "case",
+   "set": "Patterns",
+   "bg": "#c9d6e6",
+   "frame": "#8fa6c6",
+   "blurb": "Even powder blue and white stripes.",
+   "art": "sundaystripe",
+   "body": "#e6e9f0",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "confettidot",
+   "name": "Confetti Dot",
+   "kind": "case",
+   "set": "Patterns",
+   "bg": "#e8b84f",
+   "frame": "#6c8cc4",
+   "blurb": "Muted multicolour dots, scattered like confetti.",
+   "art": "confettidot",
+   "body": "#f0e2c8",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
+   "id": "berrydot",
+   "name": "Berry Dot",
+   "kind": "case",
+   "set": "Patterns",
+   "bg": "#e5739a",
+   "frame": "#8c1d4a",
+   "blurb": "Berry and pink dots in two sizes on blush.",
+   "art": "berrydot",
+   "body": "#f3d6dc",
+   "prices": {
+    "USD": 35,
+    "GBP": 28,
+    "EUR": 33,
+    "AUD": 56,
+    "CAD": 49
+   }
+  },
+  {
    "id": "strawberry",
    "name": "Strawberry Gingham",
    "kind": "case",
