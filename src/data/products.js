@@ -35,8 +35,8 @@ export let online = false;
 
 /** Pictures of a product, in order: the ones uploaded in the admin panel, or the launch photos */
 const VIEWS = ['a', 'b', 'c', 'd'];
-/** Launch photos from the product sheet, 4 per product (5 for Polka Dot Flower Pots). A product can name its own views in photo-bg.json */
-export const SHOT_VIEWS = ['a', 'b', 'c', 'd', 'e'];
+/** Launch photos from the product sheet, 4 to 6 per product. A product can name its own views in photo-bg.json */
+export const SHOT_VIEWS = ['a', 'b', 'c', 'd', 'e', 'f'];
 export const SHOT_NAMES = ['Back', 'Angled back', 'Front and back', 'Edge and ports'];
 export const gallery = (id) => {
   const p = byId[id];

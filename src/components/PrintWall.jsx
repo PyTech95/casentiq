@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { motion, useScroll, useSpring, useTransform } from 'motion/react';
 import { Title } from './Title.jsx';
 import { useShop } from '../lib/shop.jsx';
-import { base, byId, thumb } from '../data/products.js';
+import { base, byId, products, thumb } from '../data/products.js';
 
 // the calmer, grown-up prints lead; the rest fill in behind them
 const lead = ['ctq-midnight-herbarium', 'ctq-alpine-etch', 'ctq-ocean-glaze', 'ctq-crimson-poppy', 'ctq-copper-dunes', 'ctq-cobalt-porcelain', 'ctq-lagoon-leaves', 'ctq-orchid-veil', 'ctq-cherry-postcard', 'ctq-night-constellation', 'ctq-rosewood-grain', 'ctq-citrus-market', 'ctq-paper-cranes', 'ctq-wildflower-field', 'ctq-violet-static', 'ctq-monarch-trail'];
@@ -28,7 +28,7 @@ export default function PrintWall() {
         ))}
       </div>
       <div className="wall-copy">
-        <Title>{`${printed.length} prints. Pick a favourite, we dare you.`}</Title>
+        <Title>{`${products.length} prints. Pick a favourite, we dare you.`}</Title>
         <button className="btn" onClick={() => goShop('All')}>Shop all cases</button>
       </div>
     </section>

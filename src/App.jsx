@@ -8,6 +8,7 @@ import Studio from './components/Studio.jsx';
 import PrintWall from './components/PrintWall.jsx';
 import Footer from './components/Footer.jsx';
 import Perks from './components/Perks.jsx';
+import Collections, { NewIn } from './components/Collections.jsx';
 import Overlays from './components/Overlays.jsx';
 
 export default function App() {
@@ -19,6 +20,8 @@ export default function App() {
         <main>
           <Hero />
           <Perks />
+          <NewIn />
+          <Collections />
           <ShopGrid />
           <Inside />
           <Studio />

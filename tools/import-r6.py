@@ -71,6 +71,31 @@ def trim(im, k=8):
     """Takes off the sheet's cell border lines at the picture's edge."""
     return im.crop((k, k, im.width - k, im.height - k))
 
+
+# Products 32-56 (30 Dec 2026): 25 designs from Casentiq-25-designs.zip, one folder each with 6 views
+# (back, angle-3d, multiple, front-back, exploded, sides-ports). All six are used, as Rajeev asked.
+R8 = {
+ 'Fruit and Treats': {'strawberry-picnic': 'Ripe strawberries on a pink picnic gingham.', 'lemon-grove': 'Sunny lemons on soft blue and white stripes.',
+   'cherry-kiss': 'Pairs of glossy cherries scattered over blush pink.', 'gelato-day': 'Scoops of pastel gelato in crisp cones on mint.',
+   'cupcake-party': 'Frosted cupcakes with cherries on top, on lilac.', 'tea-time': 'Little teacups on a warm cream gingham.',
+   'watermelon-slice': 'Juicy watermelon slices on mint and white stripes.', 'avocado-love': 'Halved avocados on a fresh lime grid.'},
+ 'Garden and Critters': {'butterfly-garden': 'Pastel butterflies fluttering over pale lavender.', 'daisy-meadow': 'White daisies with sunny centres on sage green.',
+   'mushroom-woods': 'Red-capped toadstools dotted over warm sand.', 'desert-cactus': 'Potted cacti in terracotta on a peach backdrop.',
+   'tulip-field': 'Rows of bright tulips on a soft cream stripe.', 'honey-bee': 'Busy little bees buzzing over buttery yellow.',
+   'tropical-leaf': 'Leafy green motifs scattered on cream.', 'paw-prints': 'Brown paw prints padding across warm beige.'},
+ 'Sky and Sea': {'starry-night': 'Golden moons and stars on deep midnight navy.', 'rainbow-sky': 'Little rainbows and clouds on baby blue.',
+   'ocean-fish': 'Colourful fish swimming through teal waves.', 'seashell-shore': 'Pastel seashells on gentle cream waves.',
+   'winter-frost': 'Navy and white snowflakes on icy blue.', 'space-planets': 'Ringed planets and stars on a deep violet sky.'},
+ 'Party and Love': {'sweetheart': 'Pink and red hearts on a cream grid.', 'balloon-fest': 'Bunches of bright balloons floating on white.',
+   'coquette-bows': 'Pink ribbon bows scattered over midnight navy.'},
+}
+R8_NAMES = ['Back', 'Angled back', 'Three cases', 'Front and back', 'Layers', 'Sides and ports']
+
+def print_colour(im):
+    """The main colour of the print: the middle of the case back in the straight-on photo."""
+    a = np.asarray(im.resize((64, 64))).reshape(-1, 3)[[r * 64 + c for r in range(36, 52) for c in range(26, 38)]]
+    return '#%02x%02x%02x' % tuple(int(v) for v in np.median(a, 0))
+
 src = Path(sys.argv[1])
 wb = openpyxl.load_workbook(src / 'Casentiq_30_Original_Products.xlsx', read_only=True, data_only=True)
 rows = [r for r in wb['Products'].iter_rows(min_row=3, values_only=True) if r[0]]
@@ -96,6 +121,20 @@ if len(sys.argv) > 2:
     products.append({'id': pid, 'name': e['name'], 'kind': 'case', 'set': e['set'], 'bg': e['bg'], 'frame': e['frame'], 'body': '#c9ccd3', 'blurb': e['blurb'], 'art': pid,
                      'photos': len(photos), 'prices': dict(products[0]['prices'])})
     names[pid] = e['names']; print(pid)
+if len(sys.argv) > 3:
+    base = Path(sys.argv[3]); first = dict(products[0]['prices'])
+    for coll, items in R8.items():
+        if coll not in collections: collections.append(coll)
+        for slug, blurb in items.items():
+            d = next(base.glob(f'*-{"-".join(w.capitalize() for w in slug.split("-"))}'))
+            files = [next(d.glob(f'*_{k}-*.jpg')) for k in range(1, 7)]
+            photos = [Image.open(f).convert('RGB').resize((900, 900), Image.LANCZOS) for f in files]
+            pid = f'ctq-{slug}'; col = border(photos[0]); wells[pid] = '#%02x%02x%02x' % col; names[pid] = R8_NAMES
+            for v, im in zip('abcdef', photos): portrait(im, col).save(A / f'shots/{pid}_{v}.webp', quality=84)
+            art = flat_print(photos[0]); art.save(A / f'art/{pid}.webp', quality=88); art.resize((260, 543), Image.LANCZOS).save(A / f'thumb/{pid}.webp', quality=82)
+            products.append({'id': pid, 'name': d.name.split('-', 1)[1].replace('-', ' '), 'kind': 'case', 'set': coll, 'bg': print_colour(photos[0]), 'frame': '#22305e',
+                             'body': '#c9ccd3', 'blurb': blurb, 'art': pid, 'photos': 6, 'prices': first})
+            print(pid)
 json.dump({'collections': collections, 'products': products}, open(ROOT / 'server/seed.json', 'w'), indent=1, ensure_ascii=False)
 json.dump({k: {'bg': v, **({'names': names[k]} if k in names else {})} for k, v in wells.items()}, open(ROOT / 'src/data/photo-bg.json', 'w'), indent=1)
 keep = {p['id'] for p in products}

@@ -195,4 +195,17 @@ if (!meta.get('round7')) {
     meta.set('round7', now());
   });
 }
+
+// Round 8 (30 Dec 2026): 25 more designs (products 32-56) join the end of the shop. Nothing is removed.
+if (!meta.get('round8')) {
+  const seed = JSON.parse(readFileSync(new URL('./seed.json', import.meta.url)));
+  tx(() => {
+    seed.collections.forEach((c, i) => { if (!get('SELECT 1 FROM collections WHERE name=?', c)) run('INSERT INTO collections(name,position) VALUES(?,?)', c, i); });
+    let end = (get('SELECT MAX(position) m FROM products').m ?? 0) + 1;
+    for (const p of seed.products) if (!get('SELECT 1 FROM products WHERE id=?', p.id))
+      run(`INSERT INTO products(id,name,kind,collection,description,status,prices,sku,bg,frame,body,art,clear,builtin,position,created,updated) VALUES(?,?,?,?,?,'active',?,?,?,?,?,?,0,1,?,?,?)`,
+        p.id, p.name, p.kind, p.set, p.blurb, JSON.stringify(p.prices), p.id.toUpperCase(), p.bg, p.frame ?? null, p.body ?? null, p.art ?? null, end++, now(), now());
+    meta.set('round8', now());
+  });
+}
 export default db;

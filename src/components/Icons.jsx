@@ -12,3 +12,4 @@ export const Heart = ({ on, ...p }) => (
 );
 export const Spin = (p) => <S {...p}><path d="M4 12a8 8 0 0 1 14-5.300L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.300L4 15M4 20v-5h5" /></S>;
 export const Dice = (p) => <S {...p}><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01M12 12h.01" strokeWidth="2.600" /></S>;
+export const Arrow = (p) => <S {...p}><path d="M5 12h14M13 6l6 6-6 6" /></S>;

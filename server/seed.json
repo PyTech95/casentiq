@@ -5,7 +5,11 @@
   "Modern Geometry",
   "Fluid Elements",
   "Botanical Atelier",
-  "Playful Studio"
+  "Playful Studio",
+  "Fruit and Treats",
+  "Garden and Critters",
+  "Sky and Sea",
+  "Party and Love"
  ],
  "products": [
   {
@@ -589,6 +593,481 @@
    "blurb": "Little pots of hydrangea, daisies and lavender tied with pink bows, scattered over soft cream with navy polka dots.",
    "art": "ctq-polka-dot-flower-pots",
    "photos": 5,
+   "prices": {
+    "USD": 29.99,
+    "GBP": 24.95,
+    "EUR": 27.95,
+    "AUD": 44.95,
+    "CAD": 39.95
+   }
+  },
+  {
+   "id": "ctq-strawberry-picnic",
+   "name": "Strawberry Picnic",
+   "kind": "case",
+   "set": "Fruit and Treats",
+   "bg": "#f4c8c5",
+   "frame": "#22305e",
+   "body": "#c9ccd3",
+   "blurb": "Ripe strawberries on a pink picnic gingham.",
+   "art": "ctq-strawberry-picnic",
+   "photos": 6,
+   "prices": {
+    "USD": 29.99,
+    "GBP": 24.95,
+    "EUR": 27.95,
+    "AUD": 44.95,
+    "CAD": 39.95
+   }
+  },
+  {
+   "id": "ctq-lemon-grove",
+   "name": "Lemon Grove",
+   "kind": "case",
+   "set": "Fruit and Treats",
+   "bg": "#e0eaf6",
+   "frame": "#22305e",
+   "body": "#c9ccd3",
+   "blurb": "Sunny lemons on soft blue and white stripes.",
+   "art": "ctq-lemon-grove",
+   "photos": 6,
+   "prices": {
+    "USD": 29.99,
+    "GBP": 24.95,
+    "EUR": 27.95,
+    "AUD": 44.95,
+    "CAD": 39.95
+   }
+  },
+  {
+   "id": "ctq-cherry-kiss",
+   "name": "Cherry Kiss",
+   "kind": "case",
+   "set": "Fruit and Treats",
+   "bg": "#fbdee3",
+   "frame": "#22305e",
+   "body": "#c9ccd3",
+   "blurb": "Pairs of glossy cherries scattered over blush pink.",
+   "art": "ctq-cherry-kiss",
+   "photos": 6,
+   "prices": {
+    "USD": 29.99,
+    "GBP": 24.95,
+    "EUR": 27.95,
+    "AUD": 44.95,
+    "CAD": 39.95
+   }
+  },
+  {
+   "id": "ctq-gelato-day",
+   "name": "Gelato Day",
+   "kind": "case",
+   "set": "Fruit and Treats",
+   "bg": "#d8f1ed",
+   "frame": "#22305e",
+   "body": "#c9ccd3",
+   "blurb": "Scoops of pastel gelato in crisp cones on mint.",
+   "art": "ctq-gelato-day",
+   "photos": 6,
+   "prices": {
+    "USD": 29.99,
+    "GBP": 24.95,
+    "EUR": 27.95,
+    "AUD": 44.95,
+    "CAD": 39.95
+   }
+  },
+  {
+   "id": "ctq-cupcake-party",
+   "name": "Cupcake Party",
+   "kind": "case",
+   "set": "Fruit and Treats",
+   "bg": "#e9ddf5",
+   "frame": "#22305e",
+   "body": "#c9ccd3",
+   "blurb": "Frosted cupcakes with cherries on top, on lilac.",
+   "art": "ctq-cupcake-party",
+   "photos": 6,
+   "prices": {
+    "USD": 29.99,
+    "GBP": 24.95,
+    "EUR": 27.95,
+    "AUD": 44.95,
+    "CAD": 39.95
+   }
+  },
+  {
+   "id": "ctq-tea-time",
+   "name": "Tea Time",
+   "kind": "case",
+   "set": "Fruit and Treats",
+   "bg": "#e8d4bf",
+   "frame": "#22305e",
+   "body": "#c9ccd3",
+   "blurb": "Little teacups on a warm cream gingham.",
+   "art": "ctq-tea-time",
+   "photos": 6,
+   "prices": {
+    "USD": 29.99,
+    "GBP": 24.95,
+    "EUR": 27.95,
+    "AUD": 44.95,
+    "CAD": 39.95
+   }
+  },
+  {
+   "id": "ctq-watermelon-slice",
+   "name": "Watermelon Slice",
+   "kind": "case",
+   "set": "Fruit and Treats",
+   "bg": "#e9f4e2",
+   "frame": "#22305e",
+   "body": "#c9ccd3",
+   "blurb": "Juicy watermelon slices on mint and white stripes.",
+   "art": "ctq-watermelon-slice",
+   "photos": 6,
+   "prices": {
+    "USD": 29.99,
+    "GBP": 24.95,
+    "EUR": 27.95,
+    "AUD": 44.95,
+    "CAD": 39.95
+   }
+  },
+  {
+   "id": "ctq-avocado-love",
+   "name": "Avocado Love",
+   "kind": "case",
+   "set": "Fruit and Treats",
+   "bg": "#eff3d4",
+   "frame": "#22305e",
+   "body": "#c9ccd3",
+   "blurb": "Halved avocados on a fresh lime grid.",
+   "art": "ctq-avocado-love",
+   "photos": 6,
+   "prices": {
+    "USD": 29.99,
+    "GBP": 24.95,
+    "EUR": 27.95,
+    "AUD": 44.95,
+    "CAD": 39.95
+   }
+  },
+  {
+   "id": "ctq-butterfly-garden",
+   "name": "Butterfly Garden",
+   "kind": "case",
+   "set": "Garden and Critters",
+   "bg": "#f2ecfa",
+   "frame": "#22305e",
+   "body": "#c9ccd3",
+   "blurb": "Pastel butterflies fluttering over pale lavender.",
+   "art": "ctq-butterfly-garden",
+   "photos": 6,
+   "prices": {
+    "USD": 29.99,
+    "GBP": 24.95,
+    "EUR": 27.95,
+    "AUD": 44.95,
+    "CAD": 39.95
+   }
+  },
+  {
+   "id": "ctq-daisy-meadow",
+   "name": "Daisy Meadow",
+   "kind": "case",
+   "set": "Garden and Critters",
+   "bg": "#9ebb8d",
+   "frame": "#22305e",
+   "body": "#c9ccd3",
+   "blurb": "White daisies with sunny centres on sage green.",
+   "art": "ctq-daisy-meadow",
+   "photos": 6,
+   "prices": {
+    "USD": 29.99,
+    "GBP": 24.95,
+    "EUR": 27.95,
+    "AUD": 44.95,
+    "CAD": 39.95
+   }
+  },
+  {
+   "id": "ctq-mushroom-woods",
+   "name": "Mushroom Woods",
+   "kind": "case",
+   "set": "Garden and Critters",
+   "bg": "#ebe3cc",
+   "frame": "#22305e",
+   "body": "#c9ccd3",
+   "blurb": "Red-capped toadstools dotted over warm sand.",
+   "art": "ctq-mushroom-woods",
+   "photos": 6,
+   "prices": {
+    "USD": 29.99,
+    "GBP": 24.95,
+    "EUR": 27.95,
+    "AUD": 44.95,
+    "CAD": 39.95
+   }
+  },
+  {
+   "id": "ctq-desert-cactus",
+   "name": "Desert Cactus",
+   "kind": "case",
+   "set": "Garden and Critters",
+   "bg": "#f8e6d2",
+   "frame": "#22305e",
+   "body": "#c9ccd3",
+   "blurb": "Potted cacti in terracotta on a peach backdrop.",
+   "art": "ctq-desert-cactus",
+   "photos": 6,
+   "prices": {
+    "USD": 29.99,
+    "GBP": 24.95,
+    "EUR": 27.95,
+    "AUD": 44.95,
+    "CAD": 39.95
+   }
+  },
+  {
+   "id": "ctq-tulip-field",
+   "name": "Tulip Field",
+   "kind": "case",
+   "set": "Garden and Critters",
+   "bg": "#f6f6e8",
+   "frame": "#22305e",
+   "body": "#c9ccd3",
+   "blurb": "Rows of bright tulips on a soft cream stripe.",
+   "art": "ctq-tulip-field",
+   "photos": 6,
+   "prices": {
+    "USD": 29.99,
+    "GBP": 24.95,
+    "EUR": 27.95,
+    "AUD": 44.95,
+    "CAD": 39.95
+   }
+  },
+  {
+   "id": "ctq-honey-bee",
+   "name": "Honey Bee",
+   "kind": "case",
+   "set": "Garden and Critters",
+   "bg": "#feeeb9",
+   "frame": "#22305e",
+   "body": "#c9ccd3",
+   "blurb": "Busy little bees buzzing over buttery yellow.",
+   "art": "ctq-honey-bee",
+   "photos": 6,
+   "prices": {
+    "USD": 29.99,
+    "GBP": 24.95,
+    "EUR": 27.95,
+    "AUD": 44.95,
+    "CAD": 39.95
+   }
+  },
+  {
+   "id": "ctq-tropical-leaf",
+   "name": "Tropical Leaf",
+   "kind": "case",
+   "set": "Garden and Critters",
+   "bg": "#f7f1e3",
+   "frame": "#22305e",
+   "body": "#c9ccd3",
+   "blurb": "Leafy green motifs scattered on cream.",
+   "art": "ctq-tropical-leaf",
+   "photos": 6,
+   "prices": {
+    "USD": 29.99,
+    "GBP": 24.95,
+    "EUR": 27.95,
+    "AUD": 44.95,
+    "CAD": 39.95
+   }
+  },
+  {
+   "id": "ctq-paw-prints",
+   "name": "Paw Prints",
+   "kind": "case",
+   "set": "Garden and Critters",
+   "bg": "#f3e2d0",
+   "frame": "#22305e",
+   "body": "#c9ccd3",
+   "blurb": "Brown paw prints padding across warm beige.",
+   "art": "ctq-paw-prints",
+   "photos": 6,
+   "prices": {
+    "USD": 29.99,
+    "GBP": 24.95,
+    "EUR": 27.95,
+    "AUD": 44.95,
+    "CAD": 39.95
+   }
+  },
+  {
+   "id": "ctq-starry-night",
+   "name": "Starry Night",
+   "kind": "case",
+   "set": "Sky and Sea",
+   "bg": "#1f2b55",
+   "frame": "#22305e",
+   "body": "#c9ccd3",
+   "blurb": "Golden moons and stars on deep midnight navy.",
+   "art": "ctq-starry-night",
+   "photos": 6,
+   "prices": {
+    "USD": 29.99,
+    "GBP": 24.95,
+    "EUR": 27.95,
+    "AUD": 44.95,
+    "CAD": 39.95
+   }
+  },
+  {
+   "id": "ctq-rainbow-sky",
+   "name": "Rainbow Sky",
+   "kind": "case",
+   "set": "Sky and Sea",
+   "bg": "#cee8f7",
+   "frame": "#22305e",
+   "body": "#c9ccd3",
+   "blurb": "Little rainbows and clouds on baby blue.",
+   "art": "ctq-rainbow-sky",
+   "photos": 6,
+   "prices": {
+    "USD": 29.99,
+    "GBP": 24.95,
+    "EUR": 27.95,
+    "AUD": 44.95,
+    "CAD": 39.95
+   }
+  },
+  {
+   "id": "ctq-ocean-fish",
+   "name": "Ocean Fish",
+   "kind": "case",
+   "set": "Sky and Sea",
+   "bg": "#23718b",
+   "frame": "#22305e",
+   "body": "#c9ccd3",
+   "blurb": "Colourful fish swimming through teal waves.",
+   "art": "ctq-ocean-fish",
+   "photos": 6,
+   "prices": {
+    "USD": 29.99,
+    "GBP": 24.95,
+    "EUR": 27.95,
+    "AUD": 44.95,
+    "CAD": 39.95
+   }
+  },
+  {
+   "id": "ctq-seashell-shore",
+   "name": "Seashell Shore",
+   "kind": "case",
+   "set": "Sky and Sea",
+   "bg": "#faebdd",
+   "frame": "#22305e",
+   "body": "#c9ccd3",
+   "blurb": "Pastel seashells on gentle cream waves.",
+   "art": "ctq-seashell-shore",
+   "photos": 6,
+   "prices": {
+    "USD": 29.99,
+    "GBP": 24.95,
+    "EUR": 27.95,
+    "AUD": 44.95,
+    "CAD": 39.95
+   }
+  },
+  {
+   "id": "ctq-winter-frost",
+   "name": "Winter Frost",
+   "kind": "case",
+   "set": "Sky and Sea",
+   "bg": "#a9cbe6",
+   "frame": "#22305e",
+   "body": "#c9ccd3",
+   "blurb": "Navy and white snowflakes on icy blue.",
+   "art": "ctq-winter-frost",
+   "photos": 6,
+   "prices": {
+    "USD": 29.99,
+    "GBP": 24.95,
+    "EUR": 27.95,
+    "AUD": 44.95,
+    "CAD": 39.95
+   }
+  },
+  {
+   "id": "ctq-space-planets",
+   "name": "Space Planets",
+   "kind": "case",
+   "set": "Sky and Sea",
+   "bg": "#2b2048",
+   "frame": "#22305e",
+   "body": "#c9ccd3",
+   "blurb": "Ringed planets and stars on a deep violet sky.",
+   "art": "ctq-space-planets",
+   "photos": 6,
+   "prices": {
+    "USD": 29.99,
+    "GBP": 24.95,
+    "EUR": 27.95,
+    "AUD": 44.95,
+    "CAD": 39.95
+   }
+  },
+  {
+   "id": "ctq-sweetheart",
+   "name": "Sweetheart",
+   "kind": "case",
+   "set": "Party and Love",
+   "bg": "#fdf1ea",
+   "frame": "#22305e",
+   "body": "#c9ccd3",
+   "blurb": "Pink and red hearts on a cream grid.",
+   "art": "ctq-sweetheart",
+   "photos": 6,
+   "prices": {
+    "USD": 29.99,
+    "GBP": 24.95,
+    "EUR": 27.95,
+    "AUD": 44.95,
+    "CAD": 39.95
+   }
+  },
+  {
+   "id": "ctq-balloon-fest",
+   "name": "Balloon Fest",
+   "kind": "case",
+   "set": "Party and Love",
+   "bg": "#fcfbf7",
+   "frame": "#22305e",
+   "body": "#c9ccd3",
+   "blurb": "Bunches of bright balloons floating on white.",
+   "art": "ctq-balloon-fest",
+   "photos": 6,
+   "prices": {
+    "USD": 29.99,
+    "GBP": 24.95,
+    "EUR": 27.95,
+    "AUD": 44.95,
+    "CAD": 39.95
+   }
+  },
+  {
+   "id": "ctq-coquette-bows",
+   "name": "Coquette Bows",
+   "kind": "case",
+   "set": "Party and Love",
+   "bg": "#1c2542",
+   "frame": "#22305e",
+   "body": "#c9ccd3",
+   "blurb": "Pink ribbon bows scattered over midnight navy.",
+   "art": "ctq-coquette-bows",
+   "photos": 6,
    "prices": {
     "USD": 29.99,
     "GBP": 24.95,
