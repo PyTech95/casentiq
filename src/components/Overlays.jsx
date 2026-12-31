@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import CaseStage from '../three/CaseStage.jsx';
+import CaseMock from './CaseMock.jsx';
+import { cameraOf, PHOTO_LIKE } from '../data/devices.js';
 import { useShop } from '../lib/shop.jsx';
 import { useDialog } from '../lib/hooks.js';
 import { SHOT_NAMES, art, byId, gallery, products, shot, store, styleShot } from '../data/products.js';
@@ -124,8 +126,14 @@ function ProductSheet({ p }) {
   const loved = saved.includes(p.id);
   const pair = (x) => x.id === `w-${p.id}` || `w-${x.id}` === p.id;
   const also = products.filter((x) => x.id !== p.id && (x.set === p.set || x.id === `w-${p.id}` || `w-${x.id}` === p.id)).sort((x, y) => pair(y) - pair(x)).slice(0, 4);
-  useEffect(() => { setView(0); setStyle('classic'); ref.current?.scrollTo(0, 0); }, [p.id, ref]);
-  const go = (by) => { setDir(by); setView((v) => ((typeof v === 'number' ? v : 0) + by + pics.length) % pics.length); };
+  // the case drawn for the chosen phone leads when that phone looks different from the one in the photos
+  const mockable = p.kind === 'case' && !!p.art && !p.a;
+  const mockFirst = mockable && !PHOTO_LIKE.includes(cameraOf(device));
+  const seq = mockable ? ['mock', ...pics.map((_, i) => i)] : pics.map((_, i) => i);
+  useEffect(() => { setView(mockFirst ? 'mock' : 0); setStyle('classic'); ref.current?.scrollTo(0, 0); }, [p.id, ref]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shown = useRef(device);
+  useEffect(() => { if (shown.current !== device && mockable) { setDir(1); setView('mock'); } shown.current = device; }, [device, mockable]);
+  const go = (by) => { setDir(by); setView((v) => seq[(Math.max(0, seq.indexOf(v)) + by + seq.length) % seq.length]); };
   const pickStyle = (id) => { setStyle(id); setDir(1); if (view !== 'live') setView('style'); };
   const phone = phones[device];
   const forPhone = p.kind === 'case' || p.kind === 'glass';
@@ -136,7 +144,15 @@ function ProductSheet({ p }) {
       <motion.div className="sheet" role="dialog" aria-modal="true" aria-label={p.name} tabIndex={-1} ref={ref} initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ duration: 0.5, ease }}>
         <button className="icon sheet-close" aria-label="Close" onClick={close}><Close /></button>
         <div className="sheet-media" style={{ background: view === 'live' ? p.bg : p.well ?? p.bg }}>
-          {view === 'live' ? <CaseStage key={p.id} caseStyle={style} look={{ src: art(p.art), frame: p.frame, body: p.body, screen: p.hue ?? p.bg }} still={shot(p.id)} options={{ fit: 20.5 }} label={`${p.name} in 3D. Drag to turn it.`} /> : view === 'style' ? (
+          {view === 'mock' ? (
+            <AnimatePresence initial={false} mode="popLayout">
+              <motion.div key={`${p.id}-${device}`} className="sheet-img sheet-mock" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease }}
+                drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={0.4} onDragEnd={(e, i) => { if (Math.abs(i.offset.x) > 60) go(i.offset.x < 0 ? 1 : -1); }}>
+                <CaseMock device={device} print={art(p.art)} frame={p.frame} body={p.body} label={`${p.name} case on ${device}`} />
+                <span className="mock-tag">{device}</span>
+              </motion.div>
+            </AnimatePresence>
+          ) : view === 'live' ? <CaseStage key={p.id} caseStyle={style} look={{ src: art(p.art), frame: p.frame, body: p.body, screen: p.hue ?? p.bg }} still={shot(p.id)} options={{ fit: 20.5 }} label={`${p.name} in 3D. Drag to turn it.`} /> : view === 'style' ? (
             <AnimatePresence initial={false} mode="popLayout">
               <motion.img key={`${p.id}-${style}`} className="sheet-img" src={styleShot(p.id, style)} alt={`${p.name}, ${styleOf(style).name} case`} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease }} />
             </AnimatePresence>
@@ -147,9 +163,10 @@ function ProductSheet({ p }) {
                 drag={pics.length > 1 ? 'x' : false} dragConstraints={{ left: 0, right: 0 }} dragElastic={0.4} onDragEnd={(e, i) => { if (Math.abs(i.offset.x) > 60) go(i.offset.x < 0 ? 1 : -1); }} />
             </AnimatePresence>
           )}
-          {pics.length > 1 && typeof view === 'number' && <><button className="icon arrow prev" aria-label="Previous picture" onClick={() => go(-1)}>‹</button><button className="icon arrow next" aria-label="Next picture" onClick={() => go(1)}>›</button></>}
+          {seq.length > 1 && (typeof view === 'number' || view === 'mock') && <><button className="icon arrow prev" aria-label="Previous picture" onClick={() => go(-1)}>‹</button><button className="icon arrow next" aria-label="Next picture" onClick={() => go(1)}>›</button></>}
           <div className="views" role="group" aria-label="Pictures">
-            {pics.map((src, i) => <button key={src} className="pic" aria-pressed={view === i} aria-label={`${names[i] ?? 'Picture'} view`} onClick={() => { setDir(i > view ? 1 : -1); setView(i); }}><img src={src} alt="" /></button>)}
+            {mockable && <button className="pic pic-mock" aria-pressed={view === 'mock'} aria-label={`On your ${device}`} onClick={() => { setDir(-1); setView('mock'); }}><CaseMock device={device} print={art(p.art)} frame={p.frame} body={p.body} /></button>}
+            {pics.map((src, i) => <button key={src} className="pic" aria-pressed={view === i} aria-label={`${names[i] ?? 'Picture'} view`} onClick={() => { setDir(typeof view === 'number' && i < view ? -1 : 1); setView(i); }}><img src={src} alt="" /></button>)}
             {spin && <button aria-pressed={view === 'live'} onClick={() => setView('live')}><Spin size={18} />3D</button>}
           </div>
         </div>

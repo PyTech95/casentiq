@@ -42,6 +42,26 @@ def run(ix):
         if q - start > best[1] - best[0]: best = (start, q)
     return best
 
+def case_rect(im):
+    """The case's outline in a straight-on photo: floodfill from the edges, or the not-backdrop box when that misses."""
+    f = im.copy()
+    for c in [(0, 0), (im.width - 1, 0), (0, im.height - 1), (im.width - 1, im.height - 1), (im.width // 2, im.height - 1), (2, im.height // 2), (im.width - 3, im.height // 2)]:
+        ImageDraw.floodfill(f, c, (255, 0, 255), thresh=40)
+    m = np.all(np.asarray(f) != (255, 0, 255), axis=2)
+    (x0, x1), (y0, y1) = run(np.nonzero(m.mean(0) > 0.6)[0]), run(np.nonzero(m.mean(1) > 0.3)[0])
+    if x1 - x0 > im.width * 0.3 and 1.85 < (y1 - y0) / (x1 - x0) < 2.25: return x0, y0, x1, y1
+    return case_box(im)
+
+def save_art(pid, im):
+    """Thumb: the case's back as photographed, camera included (the print wall). Art: the print alone, for the 3D case,
+    which has its own camera: the part below the photographed camera, filling the print area, so no second camera shows."""
+    x0, y0, x1, y1 = case_rect(im); i = int((x1 - x0) * 0.075)
+    im.crop((x0 + i, y0 + i, x1 - i, y1 - i)).resize((260, 543), Image.LANCZOS).save(A / f'thumb/{pid}.webp', quality=82)
+    l, r, t, b = x0 + i, x1 - i, y0 + i + int((y1 - y0 - 2 * i) * 0.31), y1 - i
+    w = (b - t) * 1024 / 2140; c = (l + r) / 2
+    if w > r - l: h = (r - l) * 2140 / 1024; t, w = b - h, r - l
+    im.crop((int(c - w / 2), int(t), int(c + w / 2), b)).resize((1024, 2140), Image.LANCZOS).save(A / f'art/{pid}.webp', quality=88)
+
 def flat_print(im):
     """The printed back of the case in the straight-on main photo, inside the bumper, stretched to the 3D model's print size."""
     f = im.copy()
@@ -107,7 +127,7 @@ for r in rows:
     photos = [Image.open(src / p).convert('RGB') for p in r[12:16]]
     col = border(photos[0]); wells[pid] = '#%02x%02x%02x' % col
     for v, im in zip('abcd', photos): portrait(im, col).save(A / f'shots/{pid}_{v}.webp', quality=88)
-    art = flat_print(photos[0]); art.save(A / f'art/{pid}.webp', quality=88); art.resize((260, 543), Image.LANCZOS).save(A / f'thumb/{pid}.webp', quality=82)
+    save_art(pid, photos[0])
     products.append({'id': pid, 'name': name, 'kind': 'case', 'set': r[3], 'bg': r[16], 'frame': '#1c1c1e', 'body': '#8e8b86', 'blurb': r[4], 'art': pid, 'photos': 4,
                      'prices': {'USD': r[6], 'GBP': r[7], 'EUR': r[8], 'AUD': r[9], 'CAD': r[10]}})
     print(pid)
@@ -116,7 +136,7 @@ if len(sys.argv) > 2:
     photos = [trim(views[n - 1]) for n in e['views']]
     col = border(photos[0]); wells[pid] = '#%02x%02x%02x' % col
     for v, im in zip('abcde', photos): portrait(im, col).save(A / f'shots/{pid}_{v}.webp', quality=88)
-    art = flat_print(photos[0]); art.save(A / f'art/{pid}.webp', quality=88); art.resize((260, 543), Image.LANCZOS).save(A / f'thumb/{pid}.webp', quality=82)
+    save_art(pid, photos[0])
     if e['set'] not in collections: collections.append(e['set'])
     products.append({'id': pid, 'name': e['name'], 'kind': 'case', 'set': e['set'], 'bg': e['bg'], 'frame': e['frame'], 'body': '#c9ccd3', 'blurb': e['blurb'], 'art': pid,
                      'photos': len(photos), 'prices': dict(products[0]['prices'])})
@@ -131,7 +151,7 @@ if len(sys.argv) > 3:
             photos = [Image.open(f).convert('RGB').resize((900, 900), Image.LANCZOS) for f in files]
             pid = f'ctq-{slug}'; col = border(photos[0]); wells[pid] = '#%02x%02x%02x' % col; names[pid] = R8_NAMES
             for v, im in zip('abcdef', photos): portrait(im, col).save(A / f'shots/{pid}_{v}.webp', quality=84)
-            art = flat_print(photos[0]); art.save(A / f'art/{pid}.webp', quality=88); art.resize((260, 543), Image.LANCZOS).save(A / f'thumb/{pid}.webp', quality=82)
+            save_art(pid, photos[0])
             products.append({'id': pid, 'name': d.name.split('-', 1)[1].replace('-', ' '), 'kind': 'case', 'set': coll, 'bg': print_colour(photos[0]), 'frame': '#22305e',
                              'body': '#c9ccd3', 'blurb': blurb, 'art': pid, 'photos': 6, 'prices': first})
             print(pid)

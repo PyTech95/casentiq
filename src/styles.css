@@ -654,3 +654,10 @@ textarea { width: 100%; font: 500 1rem/1.5 var(--body); color: inherit; padding:
   .band-nav { display: none; }
   .set-name { flex-direction: column; gap: 0; }
 }
+
+/* case drawn for the chosen phone */
+.sheet-mock { aspect-ratio: 116 / 250; display: grid; place-items: center; padding: 46px 0 2%; box-sizing: border-box; }
+.sheet-mock svg { width: 100%; height: 100%; overflow: visible; }
+.mock-tag { position: absolute; left: 50%; top: 8px; translate: -50% 0; white-space: nowrap; padding: 6px 12px; border-radius: 99px; background: rgba(255, 255, 255, 0.85); font-size: 0.85rem; font-weight: 650; }
+.views .pic-mock { display: grid; place-items: center; padding: 3px 0; }
+.views .pic-mock svg { height: 100%; width: auto; }
