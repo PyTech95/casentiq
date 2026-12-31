@@ -127,7 +127,8 @@ function ProductSheet({ p }) {
   const pair = (x) => x.id === `w-${p.id}` || `w-${x.id}` === p.id;
   const also = products.filter((x) => x.id !== p.id && (x.set === p.set || x.id === `w-${p.id}` || `w-${x.id}` === p.id)).sort((x, y) => pair(y) - pair(x)).slice(0, 4);
   // the case drawn for the chosen phone leads when that phone looks different from the one in the photos
-  const mockable = p.kind === 'case' && !!p.art && !p.a;
+  const mockable = false; // computer-made per-phone pictures are off until real mockup photos for each phone arrive (see CaseMock.jsx)
+  const otherPhone = p.kind === 'case' && !PHOTO_LIKE.includes(cameraOf(device));
   const mockFirst = mockable && !PHOTO_LIKE.includes(cameraOf(device));
   const seq = mockable ? ['mock', ...pics.map((_, i) => i)] : pics.map((_, i) => i);
   useEffect(() => { setView(mockFirst ? 'mock' : 0); setStyle('classic'); ref.current?.scrollTo(0, 0); }, [p.id, ref]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -174,7 +175,7 @@ function ProductSheet({ p }) {
           <h2>{p.name}</h2>
           <Price p={p} className="big" />
           <p className="lede">{p.blurb}</p>
-          {p.kind === 'wallet' ? <p className="fits">Fits any case with a magnet ring.</p> : p.kind === 'other' ? null : <label className="field" htmlFor="sheet-device"><span>Your phone</span><DeviceSelect id="sheet-device" /></label>}
+          {p.kind === 'wallet' ? <p className="fits">Fits any case with a magnet ring.</p> : p.kind === 'other' ? null : <label className="field" htmlFor="sheet-device"><span>Your phone</span><DeviceSelect id="sheet-device" />{otherPhone && <small className="photo-note">Photos show this design on an iPhone. Your case is made for the {device}, with the cut-outs for its own camera and buttons.</small>}</label>}
           {styleable && (
             <label className="field" htmlFor="sheet-style"><span>Case style</span>
               <select id="sheet-style" value={style} onChange={(e) => pickStyle(e.target.value)}>{styles.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
