@@ -149,7 +149,7 @@ function ProductSheet({ p }) {
               <motion.div key={`${p.id}-${device}`} className="sheet-img sheet-mock" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease }}
                 drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={0.4} onDragEnd={(e, i) => { if (Math.abs(i.offset.x) > 60) go(i.offset.x < 0 ? 1 : -1); }}>
                 <CaseMock device={device} print={art(p.art)} frame={p.frame} body={p.body} label={`${p.name} case on ${device}`} />
-                <span className="mock-tag">{device}</span>
+                <span className="mock-tag">Shown on {device}</span>
               </motion.div>
             </AnimatePresence>
           ) : view === 'live' ? <CaseStage key={p.id} caseStyle={style} look={{ src: art(p.art), frame: p.frame, body: p.body, screen: p.hue ?? p.bg }} still={shot(p.id)} options={{ fit: 20.5 }} label={`${p.name} in 3D. Drag to turn it.`} /> : view === 'style' ? (
@@ -165,7 +165,7 @@ function ProductSheet({ p }) {
           )}
           {seq.length > 1 && (typeof view === 'number' || view === 'mock') && <><button className="icon arrow prev" aria-label="Previous picture" onClick={() => go(-1)}>‹</button><button className="icon arrow next" aria-label="Next picture" onClick={() => go(1)}>›</button></>}
           <div className="views" role="group" aria-label="Pictures">
-            {mockable && <button className="pic pic-mock" aria-pressed={view === 'mock'} aria-label={`On your ${device}`} onClick={() => { setDir(-1); setView('mock'); }}><CaseMock device={device} print={art(p.art)} frame={p.frame} body={p.body} /></button>}
+            {mockable && <button className="pic pic-mock" aria-pressed={view === 'mock'} aria-label={`On your ${device}`} onClick={() => { setDir(-1); setView('mock'); }}><CaseMock device={device} print={art(p.art)} frame={p.frame} body={p.body} size={240} /></button>}
             {pics.map((src, i) => <button key={src} className="pic" aria-pressed={view === i} aria-label={`${names[i] ?? 'Picture'} view`} onClick={() => { setDir(typeof view === 'number' && i < view ? -1 : 1); setView(i); }}><img src={src} alt="" /></button>)}
             {spin && <button aria-pressed={view === 'live'} onClick={() => setView('live')}><Spin size={18} />3D</button>}
           </div>
